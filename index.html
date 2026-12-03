@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rhode Island farm-to-institution navigator: county farm data, school districts, colleges, hospitals and food banks that buy, what each buyer requires, and a case-price calculator.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RI Farm-to-Institution Navigator">
+<meta property="og:description" content="Rhode Island farm-to-institution navigator: county farm data, school districts, colleges, hospitals and food banks that buy, what each buyer requires, and a case-price calculator.">
+<meta property="og:url" content="https://ryanpocasset.github.io/RIFarmToInstitution/">
+<meta property="og:image" content="https://ryanpocasset.github.io/RIFarmToInstitution/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1c5535">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>RI Farm-to-Institution Navigator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool: plain, practical, extension-bulletin calm
+   IDEA a county extension field map with the buyer list clipped beside it
+   PICTURE the five-county map of Rhode Island, shaded by the chosen measure, with hubs and processors pinned
+   COLOUR white ground, deep field green band, bay blue for water and links, tomato for deadlines and focus
+   TYPE Barlow Condensed 700 display + Public Sans text
+   LAYOUT laptop: green title band, then map column (5/12) beside the county snapshot (7/12); phone: title, chips, map, snapshot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1511);--ink:light-dark(#14241a,#e8efe9);--mut:light-dark(#56675c,#9fb0a5);--line:light-dark(#dde5df,#27342c);--panel:light-dark(#f3f6f4,#161f19);--field:#1c5535;--bay:light-dark(#1f6aa5,#6fb3e6);--water:light-dark(#dcebf6,#0e2131);--nb:light-dark(#e6eae5,#1d2620);--acc:light-dark(#c0391f,#ff7a5c);--bar:light-dark(#216b3c,#72c78b);--bar0:light-dark(#c9d5cd,#3a4a40);--good:#0aac23;--bad:#dc3c3d;--r0:light-dark(#73bf88,#2e6540);--r1:light-dark(#4fa46a,#3e8655);--r2:light-dark(#318850,#52a76d);--r3:light-dark(#216b3c,#72c78b);--r4:light-dark(#164f2b,#a2e3b2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--bay);text-underline-offset:2px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,52px)}
+h2{font-size:clamp(30px,3.6vw,40px);margin-bottom:6px}
+h3{font-size:23px;margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:#fff;padding-top:clamp(24px,3vw,40px);padding-bottom:24px}
+.lede{font-size:17px;max-width:76ch;margin:10px 0 0;color:#e2eee6}
+.dl{margin:16px 0 0;display:inline-block;background:#b8341c;color:#fff;padding:10px 14px;border-radius:6px;font-weight:600;max-width:100%}
+.dl a{color:#fff}
+.nav{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:11px 12px;border-radius:6px}
+.nav a:hover{background:var(--panel)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.sub{font-size:17px;color:var(--mut);max-width:70ch;margin:4px 0 0}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.explore{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:860px){.explore{grid-template-columns:minmax(0,1fr)}}
+.chips,.metric,.row,.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip,.pill{font:600 15px/1.1 "Public Sans",system-ui,sans-serif;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip:hover,.pill:hover{border-color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill{font-size:14px}
+.pill[aria-pressed=true]{border-color:var(--bar);box-shadow:inset 0 0 0 1px var(--bar);color:var(--bar)}
+.ctrl{display:grid;gap:10px;margin-bottom:18px}
+.metric>span,.lab{font-size:14px;color:var(--mut);font-weight:600;margin-right:4px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mapbox{position:relative;border-radius:8px;overflow:hidden;background:var(--water)}
+#map{display:block;width:100%}
+#map .cty{cursor:pointer;stroke:var(--bg);stroke-width:1.5px}
+#map .cty:hover{stroke:var(--ink);stroke-width:2px}
+#map .cty:focus-visible{outline:none;stroke:var(--acc);stroke-width:3px}
+#map .pin:focus-visible rect{stroke:var(--ink)}
+#map .pin:focus-visible{outline:none}
+#map text{font:700 14px "Public Sans",system-ui,sans-serif;pointer-events:none}
+#map .soft{font-weight:400;font-style:italic;font-size:13px}
+.pin{cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:250px;z-index:3}
+.tip b{display:block;font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--mut);margin-top:10px}
+.ramp{display:inline-flex;gap:2px;vertical-align:middle;margin:0 6px}
+.ramp i{width:22px;height:12px;border-radius:2px;display:block}
+.dia{display:inline-block;width:9px;height:9px;background:var(--acc);transform:rotate(45deg);margin-right:6px}
+.rank{margin-top:12px;display:grid;gap:2px}
+.rrow{display:grid;grid-template-columns:7em minmax(0,1fr) max-content;gap:10px;align-items:center;font:15px "Public Sans",system-ui,sans-serif;background:none;border:0;color:var(--ink);text-align:left;padding:6px 4px;cursor:pointer;border-radius:6px;min-height:40px}
+.rrow:hover{background:var(--panel)}
+.rrow .b{display:block;height:14px;background:var(--bar0);border-radius:0 4px 4px 0;transition:width .35s}
+.rrow[aria-pressed=true]{font-weight:700}
+.rrow[aria-pressed=true] .b{background:var(--bar)}
+.num,.rrow .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.snap h2{font-size:clamp(34px,4vw,46px)}
+.angle{font-size:17px;margin:8px 0 16px;max-width:62ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px}
+.tile{background:var(--panel);border-radius:8px;padding:12px 14px}
+.tile .n{font:700 clamp(26px,3vw,32px)/1.1 "Public Sans",system-ui,sans-serif;white-space:nowrap}
+.tile .l{font-size:14px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px 28px;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right}
+td.ind{padding-left:20px;color:var(--mut)}
+.src{font-size:13px;line-height:0;margin-left:3px;font-weight:400}
+.src a{text-decoration:none}
+.alt{background:var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:7px 0}
+.card li small,.card td small{display:block;color:var(--mut);font-size:14px}
+.pick{display:grid;gap:10px;margin-top:16px}
+.lab{width:3.4em}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px;margin-top:18px}
+.check{margin:0;padding:0}
+.check li{list-style:none;margin:10px 0}
+.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--field)}
+.out ul.plain{margin:0;padding-left:18px}
+.out ul.plain li{margin:8px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mut)}
+.meter{height:10px;border-radius:5px;background:var(--bar0);overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;transition:width .35s}
+.combo{grid-column:1/-1;background:var(--bg);border:1px solid var(--bar);border-radius:8px;padding:12px 16px;font-weight:600}
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:16px}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .presets{grid-column:1/-1}
+.fields label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.fields input{font:16px "Public Sans",system-ui,sans-serif;padding:10px 12px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.result{background:var(--bg);border-radius:10px;padding:clamp(16px,2.4vw,26px);border:1px solid var(--line)}
+.big{font:700 clamp(40px,6vw,62px)/1 "Public Sans",system-ui,sans-serif;margin:4px 0 8px}
+.wf{display:grid;gap:8px;margin-top:16px}
+.wrow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:15px}
+.wrow .t{height:22px;position:relative}
+.wrow .b{position:absolute;top:0;bottom:0;background:var(--bar0);border-radius:3px}
+.wrow.first .b{background:var(--bar)}
+.wrow.keep .b{background:var(--good)}
+.wrow.lose .b{background:var(--bad)}
+.wrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ico{width:16px;height:16px;vertical-align:-2px;margin-right:4px}
+.status{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:12px;border:1px solid var(--line);white-space:nowrap}
+.status.now{background:#b8341c;color:#fff;border-color:#b8341c}
+.srcs{columns:2 22em;column-gap:32px;padding-left:2.4em;font-size:14px}
+.srcs li{break-inside:avoid;margin:0 0 6px}
+.srcs a{overflow-wrap:anywhere}
+.foot{background:var(--field);color:#e2eee6;font-size:15px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wrow{grid-template-columns:7.6em minmax(0,1fr) 5em;font-size:14px}.rrow{grid-template-columns:6.4em minmax(0,1fr) max-content}}
+@media(prefers-reduced-motion:reduce){.rrow .b,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>RI Farm-to-Institution Navigator</h1>
+  <p class="lede">For Rhode Island farmers, ranchers, growers and fishers selling to schools, colleges, hospitals, state facilities and food banks. Pick a county to see what’s grown there, who buys and who can help, then check what a buyer will ask of you and whether the price works.</p>
+  <p class="dl" id="dl"></p>
+ </div>
+</header>
+<nav class="nav" aria-label="Sections">
+ <a href="#counties">Counties</a><a href="#buyers">Who buys</a><a href="#ready">Get ready</a><a href="#pay">Will it pay?</a><a href="#rules">Rules</a><a href="#money">Money and dates</a><a href="#sources">Sources</a>
+</nav>
+<main>
+<section class="band" id="counties">
+ <div class="wrap">
+ <div class="ctrl">
+  <div class="chips" id="chips" role="group" aria-label="Choose a county"></div>
+  <div class="metric" id="metric" role="group" aria-label="Shade the map by"><span>Shade map by</span></div>
+ </div>
+ <div class="explore">
+  <div>
+   <div class="mapbox" id="mapbox"><svg id="map" role="group" aria-label="Map of Rhode Island’s five counties. Select a county for details."></svg><div class="tip" id="tip" hidden></div></div>
+   <div class="legend" id="legend"></div>
+   <div class="rank" id="rank" role="group" aria-label="Counties ranked"></div>
+   <p class="note" id="mnote"></p>
+  </div>
+  <div class="snap" id="snap" aria-live="polite"></div>
+ </div>
+ </div>
+</section>
+<section class="band alt" id="buyers"><div class="wrap" id="buyersIn"></div></section>
+<section class="band" id="ready"><div class="wrap">
+ <h2>Get ready: what a buyer will ask of you</h2>
+ <p class="sub">Pick what you sell and who you want to sell to. Tick items off as you go; ticks stay in this browser only.</p>
+ <div class="pick">
+  <div class="row" id="prodRow" role="group" aria-label="I sell"><span class="lab">I sell</span></div>
+  <div class="row" id="buyRow" role="group" aria-label="To"><span class="lab">To</span></div>
+ </div>
+ <div class="out" id="planOut"></div>
+</div></section>
+<section class="band alt" id="pay"><div class="wrap">
+ <h2>Will it pay? Price out a case</h2>
+ <p class="sub">Institutions pay wholesale. Enter the buyer’s quote and your real costs to see what you keep after the hub or distributor, delivery and packaging.</p>
+ <div class="calc">
+  <form class="fields" id="calcF" autocomplete="off">
+   <div class="presets" id="presets"><span class="lab">Start from</span></div>
+   <label for="c-price">Buyer pays per case ($)<input id="c-price" type="number" inputmode="decimal" step="0.01" min="0"></label>
+   <label for="c-units">Units per case<input id="c-units" type="number" inputmode="decimal" step="0.1" min="0"></label>
+   <label for="c-unit">Unit<input id="c-unit" type="text" maxlength="12"></label>
+   <label for="c-cost">Your cost to grow, per unit ($)<input id="c-cost" type="number" inputmode="decimal" step="0.01" min="0"></label>
+   <label for="c-pack">Packaging per case ($)<input id="c-pack" type="number" inputmode="decimal" step="0.01" min="0"></label>
+   <label for="c-del">Delivery cost per trip ($)<input id="c-del" type="number" inputmode="decimal" step="1" min="0"></label>
+   <label for="c-trip">Cases per trip<input id="c-trip" type="number" inputmode="numeric" step="1" min="1"></label>
+   <label for="c-fee">Hub or distributor share (%)<input id="c-fee" type="number" inputmode="decimal" step="1" min="0" max="95"></label>
+  </form>
+  <div class="result" id="calcOut" aria-live="polite"></div>
+ </div>
+ <p class="note">The three starting points are sample numbers, not market prices: replace them with your own costs and the buyer’s actual quote. Ask Market Mobile or your distributor for their real share.</p>
+</div></section>
+<section class="band" id="rules"><div class="wrap">
+ <h2>Schools can buy up to $15,000 from you without quotes</h2>
+ <p class="sub">The thresholds, preferences and requirements that decide whether a buyer can say yes.</p>
+ <div class="scroll"><table class="stack" id="rulesT"><thead><tr><th>Rule</th><th>The number</th><th>What it means for you</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band alt" id="money"><div class="wrap">
+ <h2 id="moneyH">Money and dates</h2>
+ <div class="scroll"><table class="stack" id="moneyT"><thead><tr><th>Program</th><th>Status</th><th>What it means for you</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band" id="sources"><div class="wrap">
+ <h2>Sources</h2>
+ <p class="sub">Checked December 3, 2026. The small numbers throughout the page link here.</p>
+ <ol class="srcs" id="srcL"></ol>
+</div></section>
+</main>
+<footer class="band foot"><div class="wrap"><p>Built from the public sources above. Programs, contacts and contracts change, so confirm with the buyer or agency before you bid. Not legal advice. <a href="https://github.com/RyanPocasset/RIFarmToInstitution" style="color:#fff">Code and data on GitHub</a>.</p></div></footer>
+<script>
+{
+const MAP = {"W":600.0,"H":700.0,"ri":{"bristol":{"d":"M445.4,278.5 L443.4,282.7 L435.2,289.3 L437.3,302.9 L434.8,315.1 L423.4,335.9 L418.7,333.9 L416.8,327.6 L417.4,325.5 L410.3,310.6 L405.7,310.7 L403.9,319.2 L398.4,330.0 L397.0,329.7 L395.5,325.6 L394.0,310.6 L396.2,302.8 L398.6,303.0 L402.2,297.2 L403.4,285.1 L394.3,271.6 L388.5,267.3 L370.9,263.3 L366.3,263.9 L364.3,266.1 L363.1,264.6 L357.1,257.9 L356.7,257.2 L361.9,252.2 L363.9,244.0 L386.7,223.1 L422.3,243.2 L445.4,278.5Z","lx":409.4,"ly":259.0},"kent":{"d":"M88.6,266.6 L299.8,260.0 L348.5,240.6 L352.1,249.6 L356.7,257.2 L357.1,257.9 L363.1,264.6 L364.3,266.1 L363.9,266.5 L356.4,277.6 L356.4,291.7 L351.8,310.6 L348.7,315.6 L346.1,315.0 L341.1,311.1 L340.6,303.8 L341.4,301.4 L340.7,300.8 L323.3,300.7 L308.6,298.8 L307.5,297.3 L308.3,295.8 L305.7,294.9 L303.6,298.0 L306.7,317.5 L315.8,314.8 L318.7,312.1 L328.9,319.0 L329.3,326.4 L281.4,369.6 L88.8,374.6 L88.8,374.5 L88.8,338.1 L88.6,266.6Z","lx":221.3,"ly":316.8},"newport":{"d":"M345.1,486.2 L341.5,489.7 L340.9,494.4 L335.0,499.9 L334.4,489.4 L337.3,463.0 L343.3,462.3 L348.1,452.2 L340.4,444.1 L339.7,435.7 L344.5,408.5 L348.0,399.1 L351.4,394.5 L353.6,393.9 L357.8,396.5 L360.1,408.8 L357.9,454.8 L359.7,470.7 L346.8,477.9 L345.1,486.2ZM381.0,463.8 L381.9,466.9 L380.3,470.8 L370.7,460.1 L371.9,457.6 L381.0,463.8ZM378.2,388.5 L375.2,383.8 L374.5,376.4 L376.6,367.0 L379.2,364.2 L381.1,358.3 L381.6,351.6 L376.9,346.9 L368.5,344.7 L358.2,328.4 L356.1,320.4 L367.3,318.0 L373.5,322.2 L375.0,331.4 L374.5,332.9 L371.0,334.0 L370.3,338.2 L378.5,344.0 L388.5,346.2 L394.4,352.9 L395.8,366.3 L393.2,373.6 L386.9,386.1 L381.4,390.0 L378.2,388.5ZM409.5,331.2 L411.7,331.9 L414.1,339.7 L408.1,340.0 L406.3,335.8 L408.6,334.3 L409.5,331.2ZM511.2,458.6 L500.9,461.6 L498.3,464.9 L498.8,468.4 L481.7,480.6 L479.9,486.9 L465.5,492.0 L464.2,491.1 L463.0,489.3 L463.2,486.2 L467.4,474.8 L467.3,469.7 L461.4,463.4 L461.2,460.2 L457.0,457.1 L460.6,444.3 L452.5,417.7 L455.6,396.4 L456.1,371.3 L453.1,363.4 L453.2,356.4 L453.5,352.5 L450.8,350.4 L435.3,355.7 L433.5,382.5 L438.2,393.2 L437.9,426.1 L439.1,428.9 L443.4,432.5 L442.5,438.2 L440.2,444.0 L440.1,444.1 L439.9,444.6 L435.4,456.0 L436.7,467.5 L437.6,467.8 L437.8,470.5 L437.2,472.4 L437.1,472.6 L435.9,476.0 L435.8,476.5 L435.3,477.7 L431.6,480.1 L431.6,479.8 L431.9,474.2 L432.0,472.2 L427.8,468.3 L420.1,465.8 L418.4,465.9 L409.1,466.6 L407.0,466.7 L401.0,469.7 L400.1,473.5 L397.6,484.1 L396.3,490.0 L396.2,490.4 L396.1,490.8 L396.0,490.9 L395.2,494.5 L395.1,494.9 L395.0,495.0 L394.2,495.6 L391.4,497.6 L391.3,497.6 L390.7,498.0 L390.7,498.0 L390.7,498.0 L389.9,497.5 L389.9,494.8 L384.4,494.0 L374.3,499.5 L374.1,499.6 L365.6,498.0 L365.4,497.8 L361.2,493.1 L361.1,493.0 L361.0,493.0 L360.8,492.8 L360.6,492.5 L360.5,492.4 L360.4,492.3 L358.8,490.5 L358.6,490.3 L358.6,490.2 L358.3,489.9 L358.3,489.9 L358.3,489.9 L358.7,487.7 L358.9,486.9 L359.0,486.2 L368.2,480.7 L375.2,482.1 L387.5,475.4 L386.9,465.9 L383.3,453.8 L380.3,452.8 L378.5,449.9 L378.4,440.9 L389.6,427.1 L391.2,416.8 L395.6,405.8 L401.5,396.1 L405.2,394.5 L407.3,391.2 L414.7,366.0 L415.3,359.2 L413.5,355.5 L415.7,351.6 L428.8,339.1 L453.4,336.5 L463.8,308.4 L464.6,308.7 L466.6,309.2 L466.6,309.1 L472.9,310.6 L476.2,311.6 L476.2,314.0 L476.2,314.3 L490.1,317.7 L495.2,318.8 L502.0,320.8 L502.3,320.8 L502.4,337.0 L502.4,337.1 L502.9,343.1 L503.0,344.7 L503.1,347.0 L511.2,458.6Z","lx":481.6,"ly":419.6},"providence":{"d":"M84.1,94.2 L82.6,27.0 L214.0,22.2 L223.0,21.9 L234.0,21.7 L254.1,21.1 L254.3,21.0 L271.0,19.4 L271.6,19.3 L272.7,19.3 L298.0,18.8 L346.5,17.9 L346.4,46.5 L346.4,62.0 L346.5,63.6 L346.4,99.0 L346.3,99.1 L349.5,123.4 L351.3,123.1 L353.1,122.9 L356.6,122.3 L357.0,122.2 L358.4,122.1 L363.3,121.3 L364.6,121.1 L373.1,123.7 L373.1,123.9 L374.1,174.4 L372.9,175.8 L373.1,197.4 L380.3,219.3 L386.7,223.1 L386.7,223.1 L363.9,244.0 L361.9,252.2 L356.7,257.2 L352.1,249.6 L348.5,240.6 L299.8,260.0 L88.6,266.6 L88.6,266.5 L86.7,196.9 L86.7,195.5 L85.8,168.9 L85.8,168.1 L84.6,114.6 L84.1,94.2Z","lx":206.1,"ly":143.8},"washington":{"d":"M255.0,637.9 L260.9,630.9 L262.8,622.6 L263.2,614.3 L265.0,611.0 L273.0,614.5 L276.8,620.8 L277.4,624.0 L275.3,631.2 L271.1,638.9 L270.1,648.2 L273.1,655.1 L279.9,663.1 L283.5,664.7 L283.9,667.7 L281.9,674.1 L278.8,675.8 L252.4,680.4 L248.4,679.9 L241.0,674.5 L240.1,668.6 L244.9,650.1 L251.6,644.8 L255.0,637.9ZM329.3,326.4 L332.4,380.9 L304.6,388.5 L307.9,401.4 L321.1,424.4 L323.7,427.2 L325.4,436.9 L325.3,442.6 L321.2,457.6 L322.1,469.3 L323.4,471.6 L323.6,475.1 L323.1,479.5 L321.4,481.9 L320.2,479.5 L315.3,481.2 L315.2,485.5 L317.1,490.6 L316.6,495.2 L313.5,502.9 L310.9,506.0 L308.7,505.8 L303.8,508.4 L299.5,513.1 L299.8,534.2 L287.4,552.7 L282.1,564.9 L263.1,562.3 L254.7,560.7 L236.6,563.5 L192.9,574.0 L152.8,589.3 L144.2,594.2 L132.2,598.8 L126.8,599.3 L98.7,601.8 L91.0,603.7 L60.8,612.3 L45.8,620.1 L42.5,617.2 L42.9,611.4 L44.5,606.5 L57.0,596.2 L61.6,590.7 L62.4,587.7 L62.1,565.6 L61.0,554.0 L55.5,544.9 L54.6,536.0 L55.2,532.6 L57.1,530.7 L70.5,524.4 L83.6,526.8 L83.6,526.7 L88.8,374.6 L281.4,369.6 L329.3,326.4Z","lx":192.8,"ly":471.4}},"nb":["M700.4,382.7 L700.0,385.7 L699.8,386.4 L694.7,384.3 L689.9,375.8 L689.6,375.2 L689.4,374.9 L691.9,369.7 L693.4,366.4 L693.6,366.6 L696.0,369.7 L696.4,370.2 L698.7,373.1 L700.5,382.3 L700.4,382.7ZM679.4,356.3 L679.4,356.4 L679.9,360.4 L682.0,377.4 L680.7,381.0 L680.5,381.5 L680.5,381.6 L680.1,382.6 L680.1,382.6 L677.5,382.3 L674.0,371.3 L673.9,371.0 L673.6,370.1 L670.4,360.3 L670.2,359.5 L670.5,352.7 L669.7,350.3 L667.8,348.4 L663.8,346.7 L658.3,344.5 L657.3,344.1 L657.3,344.1 L657.1,344.3 L647.7,351.4 L646.9,352.0 L642.2,355.6 L647.7,363.1 L650.5,377.4 L649.7,378.2 L643.7,375.7 L640.1,365.6 L637.8,362.8 L633.4,362.4 L631.8,363.9 L631.6,371.5 L633.2,376.9 L630.7,385.3 L626.5,391.0 L624.3,387.9 L620.9,387.9 L619.7,389.6 L620.7,394.2 L626.6,401.3 L630.6,422.5 L624.1,422.5 L600.5,430.7 L597.9,439.0 L585.3,446.4 L575.1,448.9 L572.5,451.1 L564.9,457.2 L550.5,451.4 L533.3,448.6 L511.2,458.6 L503.1,347.0 L503.0,344.7 L502.9,343.1 L502.4,337.1 L502.4,337.0 L502.3,320.8 L502.0,320.8 L495.2,318.8 L490.1,317.7 L476.2,314.3 L476.2,314.0 L476.2,311.6 L472.9,310.6 L466.6,309.1 L466.6,309.2 L464.6,308.7 L463.8,308.4 L445.4,278.5 L422.3,243.2 L386.7,223.1 L386.7,223.1 L380.3,219.3 L373.1,197.4 L372.9,175.8 L374.1,174.4 L373.1,123.9 L373.1,123.7 L364.6,121.1 L363.3,121.3 L358.4,122.1 L357.0,122.2 L356.6,122.3 L353.1,122.9 L351.3,123.1 L349.5,123.4 L346.3,99.1 L346.4,99.0 L346.5,63.6 L346.4,62.0 L346.4,46.5 L356.9,46.3 L405.3,21.7 L405.3,21.6 L405.3,21.6 L480.8,-17.9 L499.8,-27.7 L499.8,-27.7 L536.7,-47.1 L552.8,46.4 L556.1,65.0 L587.6,93.3 L564.3,188.9 L636.8,210.3 L686.4,347.8 L686.2,347.7 L686.2,347.7 L685.8,347.4 L680.5,349.2 L678.9,351.4 L678.8,351.5 L679.4,356.3Z","M272.7,19.3 L272.7,10.3 L272.9,7.2 L272.7,7.3 L272.7,-21.0 L271.0,-65.1 L285.1,-77.3 L285.4,-98.7 L294.3,-99.9 L306.9,-114.0 L315.7,-117.8 L333.3,-117.3 L332.0,-125.3 L370.0,-135.8 L365.0,-141.4 L368.2,-148.4 L372.7,-147.0 L370.7,-152.3 L372.1,-156.0 L379.2,-163.7 L379.4,-173.3 L377.4,-175.6 L416.9,-243.5 L466.6,-205.4 L504.8,-158.8 L516.0,-184.8 L522.5,-185.9 L531.4,-194.2 L535.0,-193.1 L545.9,-195.3 L548.5,-192.1 L553.6,-196.3 L552.3,-199.2 L560.3,-200.3 L561.0,-224.2 L584.0,-225.8 L586.8,-221.9 L583.5,-209.7 L584.3,-205.2 L589.8,-195.4 L594.3,-192.2 L608.0,-192.9 L619.6,-196.5 L621.8,-193.6 L627.9,-189.5 L635.9,-188.7 L643.6,-190.5 L646.5,-195.8 L634.8,-99.4 L599.2,-80.7 L591.7,-76.8 L586.1,-73.1 L536.7,-47.1 L499.8,-27.7 L499.8,-27.7 L480.8,-17.9 L405.3,21.6 L405.3,21.6 L405.3,21.7 L356.9,46.3 L346.4,46.5 L346.5,17.9 L298.0,18.8 L272.7,19.3Z","M-177.5,-178.6 L-177.6,-182.3 L-180.7,-182.7 L-181.8,-194.5 L-178.7,-194.3 L-178.2,-205.1 L-175.1,-207.3 L-172.7,-212.3 L-177.4,-215.1 L-179.3,-214.9 L-242.9,-256.6 L-198.9,-400.3 L-186.2,-506.3 L-222.9,-576.5 L-114.4,-572.5 L-93.8,-571.7 L0.8,-568.2 L19.8,-567.6 L45.2,-501.9 L97.4,-510.7 L167.6,-483.1 L159.3,-422.1 L158.5,-414.5 L160.6,-414.2 L167.0,-412.8 L167.6,-412.7 L173.4,-411.5 L175.8,-411.1 L176.5,-410.9 L185.8,-409.2 L247.0,-425.2 L244.2,-360.5 L192.8,-262.4 L192.1,-261.8 L196.3,-256.4 L201.1,-252.7 L205.8,-250.8 L206.2,-246.5 L205.2,-245.3 L207.2,-242.6 L210.1,-237.6 L213.2,-234.9 L217.8,-229.0 L239.3,-242.1 L279.9,-245.2 L280.3,-229.0 L273.4,-211.2 L263.3,-192.0 L240.3,-191.1 L216.8,-185.6 L208.9,-157.2 L285.4,-98.7 L285.1,-77.3 L271.0,-65.1 L272.7,-21.0 L272.7,7.3 L272.9,7.2 L272.7,10.3 L272.7,19.3 L271.6,19.3 L271.0,19.4 L254.3,21.0 L254.1,21.1 L234.0,21.7 L223.0,21.9 L214.0,22.2 L82.6,27.0 L81.7,13.9 L-81.9,10.7 L-108.7,9.3 L-129.9,8.2 L-129.9,8.2 L-129.4,-42.8 L-129.5,-102.9 L-133.8,-102.2 L-210.9,-121.6 L-183.9,-173.5 L-181.9,-176.3 L-179.9,-176.7 L-179.7,-175.4 L-177.1,-175.1 L-177.5,-178.6Z","M636.8,210.3 L564.3,188.9 L587.6,93.3 L556.1,65.0 L552.8,46.4 L536.7,-47.1 L586.1,-73.1 L591.7,-76.8 L599.2,-80.7 L634.8,-99.4 L646.5,-195.8 L652.9,-207.2 L653.2,-213.4 L652.3,-216.3 L640.7,-221.8 L639.5,-224.6 L645.8,-226.4 L661.4,-227.3 L662.4,-220.3 L668.9,-207.6 L674.6,-199.4 L681.4,-192.9 L694.1,-192.2 L698.1,-191.0 L706.3,-188.4 L720.8,-180.8 L725.9,-179.0 L732.0,-176.8 L735.9,-172.5 L742.4,-159.5 L747.0,-153.7 L757.5,-144.5 L762.8,-142.0 L765.0,-122.4 L767.8,-108.9 L772.9,-104.1 L786.1,-78.6 L799.6,-57.8 L814.6,-41.1 L815.7,-35.1 L810.1,-30.7 L809.6,-24.0 L812.7,-9.1 L812.0,-5.0 L807.9,-5.3 L796.2,2.4 L794.7,15.7 L797.4,23.4 L795.2,27.2 L790.2,29.2 L785.2,23.0 L779.5,22.5 L769.1,27.4 L770.5,34.2 L777.5,44.7 L800.5,67.1 L807.4,68.7 L809.5,66.2 L820.3,75.7 L825.1,81.8 L829.6,84.4 L834.8,83.9 L841.2,78.0 L850.4,76.1 L869.7,93.3 L873.9,104.2 L873.2,108.2 L874.1,112.3 L882.9,127.2 L887.0,153.2 L880.7,169.6 L876.6,176.4 L875.9,182.2 L877.2,189.5 L879.6,193.7 L861.9,214.1 L819.4,234.3 L826.3,246.0 L812.9,271.8 L811.8,271.3 L807.7,274.1 L804.3,274.4 L795.5,268.9 L771.7,261.2 L765.0,257.2 L760.2,259.7 L758.6,267.6 L763.4,276.4 L765.8,292.5 L764.5,300.1 L758.3,297.4 L748.8,289.9 L741.9,292.2 L738.0,307.0 L738.0,307.1 L737.5,314.7 L740.1,320.2 L740.4,326.0 L735.5,336.8 L733.1,337.1 L730.3,333.8 L729.0,330.4 L728.4,329.0 L707.9,324.2 L705.3,324.9 L703.8,327.3 L703.4,333.0 L710.7,337.1 L713.5,345.1 L713.0,347.0 L707.2,350.9 L691.4,351.2 L686.4,347.8 L636.8,210.3Z","M-106.9,68.5 L-108.7,9.3 L-81.9,10.7 L81.7,13.9 L82.6,27.0 L84.1,94.2 L84.6,114.6 L85.8,168.1 L85.8,168.9 L86.7,195.5 L86.7,196.9 L88.6,266.5 L88.6,266.6 L88.8,338.1 L-15.8,342.5 L-83.4,327.8 L-109.6,321.8 L-110.9,321.6 L-120.2,319.6 L-141.1,316.4 L-143.7,323.2 L-162.1,307.4 L-194.5,276.3 L-195.5,275.4 L-142.9,242.2 L-143.3,241.9 L-148.1,173.3 L-181.7,173.1 L-181.3,69.2 L-140.0,68.2 L-122.9,68.4 L-122.3,68.5 L-106.9,68.5Z","M-143.7,323.2 L-141.1,316.4 L-120.2,319.6 L-110.9,321.6 L-109.6,321.8 L-83.4,327.8 L-15.8,342.5 L88.8,338.1 L88.8,374.5 L88.8,374.6 L83.6,526.7 L83.6,526.8 L70.5,524.4 L57.1,530.7 L55.2,532.6 L54.6,536.0 L55.5,544.9 L61.0,554.0 L62.1,565.6 L62.4,587.7 L61.6,590.7 L57.0,596.2 L44.5,606.5 L39.0,599.3 L27.6,594.7 L8.4,598.2 L5.0,596.3 L4.2,595.8 L-4.0,593.4 L-9.9,593.5 L-16.9,600.2 L-25.9,604.7 L-31.2,600.1 L-33.0,600.2 L-36.7,608.1 L-58.0,611.2 L-97.6,608.9 L-103.9,613.5 L-107.3,619.6 L-114.8,626.2 L-129.0,626.0 L-146.3,616.8 L-154.1,610.6 L-156.4,606.5 L-160.5,605.2 L-164.9,605.9 L-171.4,612.2 L-172.4,614.3 L-173.1,626.2 L-178.7,632.8 L-186.5,626.3 L-193.0,625.1 L-200.9,625.9 L-203.3,626.6 L-202.4,630.2 L-202.9,633.9 L-209.4,639.9 L-244.9,644.3 L-251.1,643.7 L-255.1,639.9 L-259.9,642.3 L-318.1,520.7 L-237.2,510.3 L-248.2,441.1 L-316.3,435.7 L-339.0,385.5 L-307.7,379.9 L-303.6,370.4 L-195.5,275.4 L-194.5,276.3 L-162.1,307.4 L-143.7,323.2Z","M-108.7,9.3 L-106.9,68.5 L-122.3,68.5 L-122.9,68.4 L-140.0,68.2 L-181.3,69.2 L-181.7,173.1 L-148.1,173.3 L-143.3,241.9 L-142.9,242.2 L-195.5,275.4 L-303.6,370.4 L-337.2,248.9 L-370.9,143.8 L-368.6,82.0 L-368.4,80.0 L-361.9,78.9 L-355.4,78.2 L-359.3,52.5 L-359.8,47.1 L-365.7,5.5 L-365.8,4.6 L-295.2,5.7 L-169.8,7.6 L-129.9,8.2 L-129.9,8.2 L-108.7,9.3Z","M-127.7,790.8 L-125.3,787.7 L-124.2,781.7 L-97.4,793.2 L-95.5,799.6 L-99.1,829.8 L-104.7,833.4 L-105.6,832.7 L-105.6,814.9 L-109.4,805.9 L-111.4,803.9 L-120.4,800.3 L-132.1,800.9 L-133.8,799.3 L-134.5,796.4 L-133.1,793.8 L-127.7,790.8ZM-8.6,636.7 L2.0,633.8 L-3.3,641.9 L-10.3,645.5 L-20.6,650.0 L-30.9,655.1 L-40.9,662.3 L-45.8,665.3 L-67.5,667.9 L-66.3,663.1 L-62.8,656.7 L-59.0,650.0 L-56.2,647.4 L-48.6,647.9 L-38.6,641.3 L-31.6,642.1 L-14.4,638.1 L-8.6,636.7ZM-962.6,1019.3 L-989.7,944.3 L-989.5,943.7 L-986.4,928.0 L-982.3,924.4 L-982.0,924.6 L-979.0,927.0 L-977.9,927.8 L-975.4,928.9 L-968.7,931.7 L-966.7,932.0 L-964.1,932.3 L-956.9,933.3 L-952.1,934.0 L-951.6,934.1 L-947.3,938.4 L-947.2,939.7 L-946.6,945.4 L-932.3,946.5 L-930.3,942.4 L-930.6,927.9 L-929.0,917.9 L-928.3,916.9 L-923.9,916.8 L-912.3,931.8 L-906.9,936.8 L-898.6,941.0 L-894.0,942.2 L-893.2,940.5 L-885.1,938.6 L-862.1,942.9 L-862.1,942.9 L-820.6,959.2 L-769.9,939.1 L-768.2,933.9 L-767.2,916.4 L-764.7,907.6 L-745.5,902.8 L-727.3,901.8 L-703.4,911.0 L-701.3,909.1 L-673.2,907.4 L-647.5,907.7 L-621.4,910.8 L-605.2,910.4 L-565.9,904.6 L-533.1,908.4 L-524.2,899.9 L-495.4,891.2 L-479.6,887.7 L-464.2,889.6 L-445.5,887.0 L-413.9,881.1 L-401.3,871.0 L-398.5,866.0 L-391.5,862.3 L-373.6,847.2 L-345.7,834.9 L-335.2,822.4 L-325.4,806.3 L-308.2,804.7 L-294.9,797.6 L-269.1,766.1 L-254.7,762.4 L-247.8,760.2 L-228.1,747.3 L-220.3,744.9 L-216.6,748.0 L-213.5,748.8 L-199.2,742.8 L-194.7,744.2 L-194.4,746.8 L-204.4,763.1 L-211.7,770.5 L-233.9,784.2 L-233.7,767.4 L-237.7,762.5 L-241.7,761.9 L-245.1,763.1 L-250.5,767.3 L-256.0,777.4 L-255.9,788.7 L-244.6,804.1 L-232.2,810.5 L-221.3,811.1 L-219.0,814.2 L-223.0,821.7 L-217.0,835.5 L-208.7,843.5 L-196.6,841.2 L-189.1,841.6 L-181.6,844.7 L-171.7,851.8 L-164.6,851.5 L-160.0,848.9 L-157.6,846.6 L-154.7,840.0 L-147.1,834.1 L-145.5,833.6 L-141.4,835.2 L-130.9,845.5 L-129.6,852.6 L-131.0,858.8 L-117.7,879.2 L-113.1,884.1 L-108.7,886.2 L-104.5,886.4 L-96.7,882.0 L-94.7,876.2 L-94.2,873.6 L-92.3,871.4 L-83.0,871.1 L-80.8,875.0 L-80.3,874.9 L-79.1,874.6 L-76.8,873.6 L-75.5,870.9 L-76.8,865.7 L-77.0,861.7 L-74.2,860.0 L-66.8,861.5 L-53.7,855.1 L-43.7,845.5 L-23.4,838.7 L-19.6,833.2 L-19.2,828.4 L-19.9,824.9 L-18.7,818.8 L-5.2,813.6 L6.7,811.0 L19.4,810.7 L21.8,813.6 L25.6,815.1 L38.2,815.6 L41.4,814.0 L45.8,816.9 L46.6,819.4 L35.4,834.9 L16.6,845.1 L-3.6,850.2 L-62.8,879.1 L-116.5,902.6 L-294.2,991.8 L-341.1,1012.0 L-406.4,1036.9 L-514.9,1075.9 L-519.9,1078.9 L-522.4,1078.2 L-529.4,1080.6 L-589.4,1104.8 L-627.3,1121.4 L-683.7,1149.8 L-710.5,1161.0 L-767.5,1178.7 L-807.4,1191.0 L-826.8,1195.9 L-841.3,1199.0 L-842.8,1199.0 L-869.3,1199.6 L-871.4,1198.1 L-877.4,1186.9 L-897.8,1191.4 L-923.3,1202.4 L-943.5,1208.8 L-944.6,1169.6 L-944.0,1161.1 L-943.1,1157.2 L-944.1,1150.3 L-954.3,1078.2 L-962.6,1019.3Z"],"pins":{"providence":[322.1,186.0],"warren":[409.3,262.0],"eastgreenwich":[300.0,321.2],"kingston":[255.8,473.3],"westport":[536.8,380.4]},"bi":[230.1,601.0,63.7,89.4]};
+const S = [
+["USDA NASS 2022 Census of Agriculture: Rhode Island profile","https://data.nass.usda.gov/Publications/AgCensus/2022/Online_Resources/County_Profiles/Rhode_Island/cp99044.pdf"],
+["2022 Census of Agriculture: Bristol County profile","https://data.nass.usda.gov/Publications/AgCensus/2022/Online_Resources/County_Profiles/Rhode_Island/cp44001.pdf"],
+["2022 Census of Agriculture: Kent County profile","https://data.nass.usda.gov/Publications/AgCensus/2022/Online_Resources/County_Profiles/Rhode_Island/cp44003.pdf"],
+["2022 Census of Agriculture: Newport County profile","https://data.nass.usda.gov/Publications/AgCensus/2022/Online_Resources/County_Profiles/Rhode_Island/cp44005.pdf"],
+["2022 Census of Agriculture: Providence County profile","https://data.nass.usda.gov/Publications/AgCensus/2022/Online_Resources/County_Profiles/Rhode_Island/cp44007.pdf"],
+["2022 Census of Agriculture: Washington County profile","https://data.nass.usda.gov/Publications/AgCensus/2022/Online_Resources/County_Profiles/Rhode_Island/cp44009.pdf"],
+["RI KIDS COUNT 2026 Factbook: public school enrollment by district, Oct 1, 2025","https://rikidscount.org/wp-content/uploads/2026/04/2026_rhode-island-kids-count-factbook_school-enrollment-and-demographics.pdf"],
+["USDA Farm to School Census: Rhode Island, SY 2022-23","https://farmtoschoolcensus.fna.usda.gov/census-results/states/ri"],
+["RIDE farm to school training (2023): meals served per day","https://ride.ri.gov/sites/g/files/xkgbur806/files/2023-09/Farm%20to%20School%20Training.pdf"],
+["URI Food Safety: what RI farms need to sell (RI GAP for Farm to School; what counts as processing)","https://web.uri.edu/foodsafety/farming/selling/"],
+["RIDEM Produce Safety Program: annual farm registration","https://dem.ri.gov/producesafety"],
+["RIDEM: RI GAP certification and annual audit","https://dem.ri.gov/programs/agriculture/gap.php"],
+["RIDEM: Local Agriculture and Seafood Act (LASA) grants","https://dem.ri.gov/agriculture/grants/lasa"],
+["Farm Fresh RI: Market Mobile","https://www.farmfreshri.org/programs/market-mobile/"],
+["Farm Fresh RI: become a Market Mobile vendor","https://farmfreshri.org/programs/market-mobile/become-a-vendor/"],
+["Farm Fresh RI: $700,000 earmark to expand Market Mobile (Aug 2026)","https://www.farmfreshri.org/farm-fresh-receives-700000-earmark-to-grow-small-food-businesses/"],
+["RIDEM: Farm to School Month 2023, $2M+ spent through Market Mobile","https://dem.ri.gov/press-releases/state-school-leaders-mark-rhode-island-farm-school-month-highlight-lunch-room"],
+["RIDE: Local Food for Schools FAQ (management-company accounts)","https://ride.ri.gov/sites/g/files/xkgbur806/files/2023-03/FAQ_LFS_Updated_March2023.pdf"],
+["Providence School Board: Sodexo food service award (2025)","https://providence.ic-board.com/Attachments/32f816b3-241a-49ec-940d-7da824c41974.docx"],
+["FoodService Director: RIDE requires food service contracts be rebid every five years","https://www.foodservicedirector.com/operations/district-changes-foodservice-provider-due-federal-funding"],
+["Aramark: RIDE statewide school food service contract (2013)","https://prnewswire.com/news-releases/aramark-awarded-rhode-island-department-of-educations-statewide-food-services-contract-211173531.html"],
+["North Providence food service RFP, addendum 3 (Apr 2026)","https://nprovschools.org/wp-content/uploads/2026/04/Addendum-3-Food-Service-Bid.pdf"],
+["USDA: Roch’s Fresh Foods and Providence schools","https://www.usda.gov/node/19378"],
+["Mass. DESE: federal procurement thresholds raised Oct 1, 2025","https://doe.mass.edu/cnp/nprograms/2026-0202federal-procurement-thresholds.html"],
+["Maine DOE: school procurement quick guide (self-certify to $50,000)","https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Child%20Nutrition%20-%20Procurement%20Quick%20Guide%20-%203.16.2026.pdf"],
+["Illinois ISBE: states and districts may set lower thresholds","https://www.isbe.net/Documents/121525-OMB-announcement.pdf"],
+["USDA: geographic preference Q&A (local as a specification)","https://www.fns.usda.gov/f2s/geographic-preference-option-qa-memo"],
+["Federal Register: Simplified Geographic Preference rule (Sept 9, 2026)","https://www.federalregister.gov/documents/2026/09/09/2026-18337/simplified-geographic-preference-procurement-in-child-nutrition-programs"],
+["USDA: using federal funds to purchase local foods","https://www.usda.gov/sites/default/files/guidance-documents/fns.SP11-CACFP09-SFSP05-2025os.pdf"],
+["USDA: procuring local foods (local beef memo, Feb 2026)","https://www.fna.usda.gov/f2s/procuring-local-foods"],
+["USDA DoD Fresh participant handout (local = same or adjacent state)","https://esc11.net/cms/lib3/TX21000259/Centricity/Domain/1512/USDADoDFreshProgram_Participant%20handout%20.pdf"],
+["DLA Troop Support: DoD Fresh produce","https://www.dla.mil/Troop-Support/Subsistence/Produce"],
+["RIGL § 37-2-8: Rhode Island foodstuffs","https://webserver.rilegislature.gov/statutes/title37/37-2/37-2-8.htm"],
+["RIGL § 21-4.1-8: in-state milk preference","https://webserver.rilegislature.gov/Statutes/TITLE21/21-4.1/21-4.1-8.htm"],
+["RI Division of Purchases: master price agreement FAQs","https://ridop.ri.gov/master-price-agreements/mpa-faqs"],
+["RI state food bid requiring a RIDOH Food Processor License","https://purchasing.ri.gov/rivip/stateagencybids/7596670.pdf"],
+["RIDOH meat and poultry rules, 216-RICR-50-10-4.6","https://regulations.justia.com/states/rhode-island/title-216/chapter-50/subchapter-10/part-4/section-216-ricr-50-10-4-6"],
+["Explainer: Rhode Island has no state meat inspection program","https://animalofthings.com/can-i-sell-meat-from-my-farm-in-rhode-island/"],
+["WJAR: Meatworks, Westport (Aug 2026)","https://turnto10.com/news/local/westport-meat-processing-facility-gives-public-a-look-behind-the-scenes-livestock-institute-frank-ashley-jane-roggero-meatworks-aug-15-2026"],
+["Edible Boston: Massachusetts’ three USDA slaughterhouses (2023)","https://www.edibleboston.com/blog/2023/3/9/bottleneck-in-the-food-chain-a-shortage-of-slaughterhouses-in-massachusetts"],
+["Providence Journal: Pat’s Pastured’s USDA processing facility","https://www.yahoo.com/news/local-farms-challenge-usda-salmonella-100126027.html"],
+["Farm Fresh RI: local fish in RI schools (Apr 2026)","https://www.farmfreshri.org/monkfish/"],
+["Brown University: Dining Services local purchasing (2023)","https://www.brown.edu/index%2ephp/news/2023-03-16/local-food"],
+["Roger Williams University dining guide (Bon Appétit, 150 miles)","https://issuu.com/docs/c80b7a5840aaf17431875797bff72ddb"],
+["Roger Williams University: 70+ local farmers, fishers and artisans","https://www.rwu.edu/node/187251"],
+["URI Dining Services program review (self-operated)","https://web.uri.edu/wp-content/uploads/sites/1605/Dining-Services-Comprehensive-Program-Review-Self-Study_Reduced.pdf"],
+["URI: Roch’s Fresh Foods is the primary produce vendor","https://www.uri.edu/?p=2012"],
+["URI Dining external review (state purchasing requirements)","https://web.uri.edu/wp-content/uploads/sites/1605/URI-ExternalReview-Dining.pdf"],
+["Bryant University: AVI Foodsystems takes over dining (2023)","https://news.bryant.edu/bryant-university-partners-avi-foodsystems-enhance-campus-dining-experience"],
+["Providence College: Sodexo dining services","https://sustain.providence.edu/?p=89"],
+["Practice Greenhealth: hospital food purchasing through GPOs and distributors","https://practicegreenhealth.org/sites/default/files/2020-07/Purchasing%20commitment%20food%20June%202020.pdf"],
+["Food Solutions New England: RI Health Care Local Food Challenge","https://foodsolutionsne.org/?p=2141"],
+["South County Health: hospital wins the local food challenge","https://southcountyhealth.org/about-south-county-health/news/south-county-hospital-wins-local-food-challenge"],
+["RI Community Food Bank: FY27 state funding","https://rifoodbank.org/?p=11740"],
+["RI Community Food Bank: RI Grown Week (Oct 2025)","https://rifoodbank.org/celebrating-ri-grown-week/"],
+["RI General Assembly: 2026 LASA grantees","https://www.rilegislature.gov/pressrelease/Lists/PressReleases/DispForm.aspx?ID=376334"],
+["Providence Business News: Hope & Main West End Kitchens","https://pbn.com/hope-main-breaks-ground-on-west-end-kitchens-location/"],
+["RI Monthly: West End Kitchens launched","https://www.rimonthly.com/?p=258603"],
+["Providence Journal: Hope & Main at 691 Main St., Warren","https://news.yahoo.com/business-incubator-responsible-450-news-091706729.html"],
+["NRCS Rhode Island: field offices and conservation districts (Dec 2025)","https://www.nrcs.usda.gov/sites/default/files/2025-12/NRCS-RI%20Map%20with%20Contacts%20Dec2025_508.pdf"],
+["USDA Farm Service Agency: Rhode Island office","https://fsa.usda.gov/state-offices/Rhode-Island"],
+["RIDEM: RFSI grants and the Urban Edge and Snake Den incubator farms","https://dem.ri.gov/press-releases/governor-mckee-announces-over-370k-grants-awarded-local-food-system"],
+["RIDEM: LASA award to the Commercial Fisheries Center of RI (Wakefield)","https://dem.ri.gov/press-releases/governor-mckee-dem-general-assembly-award-nearly-half-million-grants-local-farmers"],
+["URI Dining: Agronomy Farm donations to the Jonnycake Center, Peace Dale","https://web.uri.edu/dining/uriagronomypartner"],
+["Providence Eye: Southside Community Land Trust and LFPA","https://pvdeye.org/local-food-system-hit-by-federal-funding-cuts/"],
+["RIDE: Farm to School (eligible grantees)","https://www.ride.ri.gov/cnp/NutritionPrograms/FarmtoSchool.aspx"],
+["RIDE child nutrition announcements (farm to school contact)","https://ride.ri.gov/child-nutrition/announcements-and-alerts"],
+["URI Food Safety: RI GAP and Produce Safety Rule training","https://web.uri.edu/foodsafety/?p=136"],
+["SAGE Dining: interview with Farm Fresh RI on certifications","https://www.sagedining.com/blog/post/133544/locally-sourced-an-interview-with-sarah-bernstein-of-farm-fresh-rhode-island"],
+["RI Commerce: Director of Food Strategy contact","https://www.visitrhodeisland.com/relish-rhody/get-involved/stayintouch/"],
+["RIDEM: RI Farm & Sea to School purchasing gathering","https://dem.ri.gov/events/ri-farm-sea-school-procurement-gathering"],
+["USDA: Harvest to Hallways (Aug 24, 2026)","https://www.usda.gov/node/69224"],
+["USDA FNS bulletin: up to $25M more in Farm to School grants","https://content.govdelivery.com/accounts/USFNS/bulletins/42d9f1e"],
+["USDA: the Local Option used for local beef in Union County, KY","https://www.fna.usda.gov/newsroom/usda-0111.26"],
+["NSAC: Harvest to Hallways falls short of needed investments","https://sustainableagriculture.net/blog/guest-post-usdas-new-harvest-to-hallways-school-food-initiative-falls-short-of-needed-investments/"],
+["NACo: House passes the 2026 farm bill, 224–200","https://www.naco.org/news/house-passes-2026-farm-bill-key-county-priorities"],
+["WJLA: Senate Agriculture Committee advances its farm bill 12–11","https://wjla.com/news/nation-world/mcconnell-returns-to-back-senate-farm-bill-as-panel-advances-it-on-party-line-vote"],
+["School Nutrition Association: Senate farm bill text ($200M a year for local food)","https://schoolnutrition.org/sna-news/senate-farm-bill-text-released/"],
+["Ocean State Media: tribes and the farm bill (10% tribal set-aside)","https://www.oceanstatemedia.org/food-drink/tribes-hope-farm-bill-can-feed-more-people-and-preserve-indigenous-culture?p=3"],
+["Beef Magazine: farm bill in the lame duck (Nov 27, 2026)","https://www.beefmagazine.com/policy/farm-bill-leftovers-a-tariff-menu-and-new-seats-at-the-table"],
+["Rhode Island Foundation: about 115 RI farmers sold into LFPA and LFS","https://rifoundation.org/stories/no-local-farmers-no-local-food"],
+["2026 S 2083, Healthy School Meals for All: bill text","https://webserver.rilegislature.gov/Billtext26/SenateText26/S2083.pdf"],
+["2026 S 2083: held for further study May 19, 2026","https://fastdemocracy.com/bill/ri/2026/bills/RIB00033732/"],
+["Farm Fresh RI: Harvest Kitchen processing case study","https://www.farmfreshri.org/harvest-kitchen-featured-in-food-processing-case-study/"],
+["USDA canceled funding to help source produce for schools (guaranteed sales)","https://www.yahoo.com/news/usda-canceled-funding-help-source-163000098.html"],
+["RIDEM: RFSI grants funded by the American Rescue Plan (Mar 2025)","https://dem.ri.gov/press-releases/over-1m-grants-awarded-support-ris-local-food-system"],
+["RIDEM: Produce Safety Rule and RI GAP training (URI visit, then DEM audit)","https://dem.ri.gov/events/produce-safety-rule-ri-good-agricultural-practices-gap-training"]
+];
+const sup = a => a && a.length ? `<sup class="src">${a.map(i => `<a href="#s${i}" aria-label="Source ${i}">${i}</a>`).join(", ")}</sup>` : "";
+const KEYS = ["bristol","kent","newport","providence","washington"];
+const CO = {
+ ri:{name:"Rhode Island",full:"Rhode Island, statewide",s:[1],as:[1],farms:1054,acres:59076,sales:92830,veg:14516,live:20618,nciF:22969,big:133,dtc:26,prod:1938,nbg:802,u35:188,
+  angle:"Farms here sold $92.8M of products in 2022, but $51.3M of that was nursery, greenhouse and sod. Food sales are spread thin: 35% of farms sell under $2,500 a year and 13% sell $100,000 or more. That gap is why hubs and distributors carry most institutional sales.",
+  food:[["Vegetables, melons and potatoes",14516],["Fruit, nuts and berries",4281],["Livestock, poultry, aquaculture and products",20618],["Aquaculture",7229,0,1],["Cattle and calves",1725,0,1],["Hogs and pigs",344,0,1],["Sheep, goats and products",292,0,1],["Nursery, greenhouse and sod (not food)",51317]],
+  acresTop:[["Hay and forage",5267],["Sod",2588],["Vegetables",1970],["Corn for silage",1098],["Nursery stock",860]],
+  stock:[["Laying hens",44574],["Broilers",21881],["Turkeys",11742],["Cattle and calves",3871],["Hogs and pigs",1213],["Sheep and lambs",1196],["Goats",661]]},
+ bristol:{name:"Bristol",full:"Bristol County",towns:"Barrington, Bristol, Warren",s:[2],as:[2,44,59],farms:43,acres:1625,sales:1433,veg:218,live:654,nciF:5948,big:2,dtc:9,prod:96,nbg:45,u35:5,
+  angle:"The smallest farm base in the state (43 farms, $1.4M in sales), with livestock at 46% of sales. Its institutional weight is Roger Williams University’s dining hall and the RI Veterans Home, and Warren is home to Hope & Main’s shared kitchens for value-added products.",
+  food:[["Vegetables, melons and potatoes",218,5],["Fruit, nuts and berries",null,5],["Livestock, poultry, aquaculture and products",654,4],["Cattle and calves",103,4,1],["Poultry and eggs",null,3,1],["Aquaculture",null,3,1],["Nursery, greenhouse and sod (not food)",456,5]],
+  acresTop:[["Hay and forage",311],["Corn for silage",26],["Floriculture",8],["Vegetables",7]],
+  stock:[["Cattle and calves",150],["Laying hens",50],["Sheep and lambs",24]]},
+ kent:{name:"Kent",full:"Kent County",towns:"Coventry, East Greenwich, Warwick, West Greenwich, West Warwick",s:[3],as:[3,23,41,61,7],farms:125,acres:8694,sales:3308,veg:1056,live:605,nciF:-1660,big:6,dtc:23,prod:225,nbg:76,u35:13,
+  angle:"A small farm economy (125 farms, $3.3M in sales, and negative net cash farm income in 2022), but it is the state’s logistics crossroads: Roch’s Fresh Foods, Pat’s Pastured’s USDA processing and the USDA Service Center are all here, and Warwick schools alone enroll 7,704 students.",
+  food:[["Vegetables, melons and potatoes",1056,4],["Fruit, nuts and berries",null,3],["Livestock, poultry, aquaculture and products",605,5],["Cattle and calves",82,5,1],["Poultry and eggs",null,5,1],["Milk",null,3,1],["Nursery, greenhouse and sod (not food)",586,4]],
+  acresTop:[["Hay and forage",457],["Christmas trees",111],["Vegetables",97]],
+  stock:[["Turkeys",2860],["Laying hens",619],["Cattle and calves",243],["Goats",96],["Sheep and lambs",95],["Hogs and pigs",20]]},
+ newport:{name:"Newport",full:"Newport County",towns:"Jamestown, Little Compton, Middletown, Newport, Portsmouth, Tiverton",s:[4],as:[4,39],farms:200,acres:8193,sales:22456,veg:5776,live:6407,nciF:25747,big:34,dtc:32,prod:380,nbg:177,u35:35,
+  angle:"RI’s top county for vegetable sales ($5.8M) and for milk, with 423 acres of potatoes: storage crops and dairy are what institutions buy most reliably. Meatworks, the USDA-inspected plant in Westport, MA, sits just over the line.",
+  food:[["Vegetables, melons and potatoes",5776,1],["Fruit, nuts and berries",1460,2],["Livestock, poultry, aquaculture and products",6407,2],["Milk",null,1,1],["Cattle and calves",444,3,1],["Aquaculture",null,2,1],["Poultry and eggs",null,4,1],["Nursery, greenhouse and sod (not food)",8367,2]],
+  acresTop:[["Hay and forage",1216],["Vegetables",749],["Nursery stock",641],["Corn for silage",511],["Potatoes",423]],
+  stock:[["Broilers",4680],["Laying hens",1942],["Cattle and calves",1573],["Horses and ponies",458],["Sheep and lambs",189],["Goats",149],["Hogs and pigs",68]]},
+ providence:{name:"Providence",full:"Providence County",towns:"Providence and 15 other cities and towns from Woonsocket to Cranston",s:[5],as:[5,7],farms:362,acres:13068,sales:16252,veg:3205,live:5787,nciF:411,big:28,dtc:26,prod:635,nbg:272,u35:60,
+  angle:"Most farms (362) and most buyers: Providence schools alone enroll 19,824 students, plus Brown, Providence College, RIC, the ACI and most of the state’s hospitals. The county holds 38,421 of RI’s 44,574 laying hens and ranks first in fruit and hog sales, yet net cash farm income averaged $411 per farm in 2022.",
+  food:[["Vegetables, melons and potatoes",3205,3],["Fruit, nuts and berries",1519,1],["Livestock, poultry, aquaculture and products",5787,3],["Poultry and eggs",null,1,1],["Cattle and calves",513,2,1],["Hogs and pigs",195,1,1],["Milk",null,2,1],["Sheep, goats and products",115,2,1],["Nursery, greenhouse and sod (not food)",5336,3]],
+  acresTop:[["Hay and forage",1490],["Vegetables",590],["Sweet corn",293],["Christmas trees",232],["Corn for silage",193]],
+  stock:[["Laying hens",38421],["Cattle and calves",1073],["Hogs and pigs",742],["Sheep and lambs",526],["Horses and ponies",285],["Goats",242]]},
+ washington:{name:"Washington",full:"Washington County",towns:"Charlestown, Exeter, Hopkinton, Narragansett, New Shoreham, North Kingstown, Richmond, South Kingstown, Westerly",s:[6],as:[6,46],farms:324,acres:27496,sales:49383,veg:4260,live:7165,nciF:58218,big:63,dtc:27,prod:602,nbg:232,u35:75,
+  angle:"The biggest farm economy in RI ($49.4M), mostly sod and nursery ($36.6M). The food side is aquaculture ($5.6M, first in the state), vegetables ($4.3M, second) and cattle (first). URI’s self-operated dining in Kingston is the anchor institutional buyer.",
+  food:[["Vegetables, melons and potatoes",4260,2],["Fruit, nuts and berries",null,4],["Livestock, poultry, aquaculture and products",7165,1],["Aquaculture",5642,1,1],["Cattle and calves",584,1,1],["Poultry and eggs",304,2,1],["Sheep, goats and products",119,1,1],["Hogs and pigs",114,2,1],["Grains, oilseeds and dry beans",246,1],["Nursery, greenhouse and sod (not food)",36572,1]],
+  acresTop:[["Sod",2588],["Hay and forage",1793],["Vegetables",527],["Corn for silage",314],["Sweet corn",266]],
+  stock:[["Broilers",3755],["Laying hens",3542],["Cattle and calves",832],["Sheep and lambs",362],["Turkeys",190],["Goats",174]]}
+};
+const DIST = {
+ bristol:[["Barrington",3220],["Bristol Warren",2621,"Regional: Bristol and Warren"]],
+ kent:[["Warwick",7704],["Coventry",3962],["West Warwick",3365],["East Greenwich",2420],["Exeter-West Greenwich",1545,"Regional; also serves Exeter in Washington County"]],
+ newport:[["Portsmouth",2111],["Middletown",1800],["Newport",1746],["Tiverton",1452],["Jamestown",400],["Little Compton",222]],
+ providence:[["Providence",19824,"Food service: Sodexo, re-awarded in 2025",[19]],["Cranston",9906],["Pawtucket",7534],["Woonsocket",5280],["East Providence",5146],["Cumberland",4919],["North Providence",3446,"Was on RIDE’s statewide food service contract; put food service out to bid in 2026",[22]],["Lincoln",3233],["Johnston",3136],["Central Falls",2435],["Smithfield",2312],["Burrillville",1940],["North Smithfield",1646],["Foster-Glocester",1288,"Regional middle and high school"],["Scituate",1175],["Glocester",538],["Foster",228]],
+ washington:[["North Kingstown",3785],["Chariho",2903,"Regional: Charlestown, Hopkinton, Richmond"],["South Kingstown",2210],["Westerly",2005],["Narragansett",943],["New Shoreham",122,"Block Island"],["Exeter-West Greenwich",1545,"Counted under Kent County",null,1]]
+};
+const k12 = k => k === "ri" ? 133829 : DIST[k].filter(d => !d[4]).reduce((a, d) => a + d[1], 0);
+const HELP = {east:[["Eastern RI Conservation District","Bristol and Newport counties","401-934-0842"],["NRCS Eastern field office","Bristol and Newport counties","401-786-1389"]],
+ north:[["Northern RI Conservation District","Providence County","401-934-0840"],["NRCS Northern field office","Providence County","401-822-8835"]],
+ south:[["Southern RI Conservation District","Kent and Washington counties","401-500-0422"],["NRCS Southern field office","Kent and Washington counties","401-822-8837"]]};
+const FB = ["RI Community Food Bank member pantries and meal sites","statewide","137 pantries and meal sites; the Food Bank buys food for all of them",[54]];
+const INST = {
+ bristol:{help:"east",col:[["Roger Williams University","Bristol","Bon Appétit runs dining; buys from 70+ local farmers, fishers and artisans and aims for at least 20% from small owner-operated farms and fisheries within 150 miles",[44,45]]],
+  hosp:[["RI Veterans Home","Bristol","State long-term care facility"]],hunger:[FB],
+  mid:[["Hope & Main","Warren","Shared-use kitchens and food business incubator at 691 Main St.; more than 575 food makers launched",[59,57]]]},
+ kent:{help:"south",col:[["New England Institute of Technology","East Greenwich",""],["CCRI Knight Campus","Warwick",""]],
+  hosp:[["Kent Hospital","Warwick",""]],hunger:[FB],
+  mid:[["Roch’s Fresh Foods","East Greenwich","Produce distributor that has carried produce from RI farms into Providence schools; URI’s main produce vendor",[23,47]],["Pat’s Pastured","East Greenwich","Runs one of the very few USDA processing facilities in RI and southern New England",[41]],["USDA Service Center","60 Quaker Ln, Warwick","FSA and NRCS state offices; FSA 401-828-3120",[61,60]]]},
+ newport:{help:"east",col:[["Salve Regina University","Newport",""],["CCRI Newport County Campus","Newport",""]],
+  hosp:[["Newport Hospital","Newport",""]],hunger:[FB],
+  mid:[["Meatworks","Westport, MA, next door","USDA-inspected slaughter and processing serving hundreds of southern New England livestock producers",[39]]]},
+ providence:{help:"north",col:[["Brown University","Providence","About 35% of a $13M annual food spend comes from regional farms; seasonal produce favors owner-operated farms within 150 miles grossing under $5M",[43]],["Providence College","Providence","Dining run by Sodexo",[50]],["Bryant University","Smithfield","Dining run by AVI Foodsystems since 2023",[49]],["Rhode Island College","Providence",""],["RISD","Providence",""],["Johnson & Wales University","Providence",""],["CCRI Flanagan and Liston campuses","Lincoln and Providence",""]],
+  hosp:[["Rhode Island Hospital, Hasbro Children’s, The Miriam, Women & Infants, Butler, Roger Williams Medical Center, Providence VA Medical Center","Providence",""],["Our Lady of Fatima Hospital","North Providence",""],["Bradley Hospital","East Providence",""],["Landmark Medical Center","Woonsocket",""],["Adult Correctional Institutions, RI Training School, Eleanor Slater Hospital","Cranston","State facilities; food runs through state bids and master price agreements",[35]],["Eleanor Slater Hospital, Zambarano unit","Burrillville","State facility"]],
+  hunger:[["RI Community Food Bank","Providence","$2.95M in FY27 state money, all for buying food, for 137 pantries and meal sites",[54]],["Farm Fresh RI Farm to Food Pantry","Providence","Bulk and surplus purchases straight from farms for pantries",[56]]],
+  mid:[["Farm Fresh RI, Market Mobile","10 Sims Ave, Providence","Food hub: farmers set prices, make one drop-off and get one check; sells to schools, hospitals and colleges",[14,42]],["Hope & Main West End Kitchens","Providence","Shared kitchens for value-added production, launched in 2026",[57,58]],["Southside Community Land Trust","Providence","Contracted 28 small-scale farmers of color under LFPA before it ended",[65]],["DEM incubator farms","Urban Edge (Cranston) and Snake Den (Johnston)","State land for new farmers",[62]]]},
+ washington:{help:"south",col:[["University of Rhode Island","Kingston","Self-operated dining under state purchasing rules, which an outside review called burdensome; Roch’s is the main produce vendor",[46,48,47]]],
+  hosp:[["South County Hospital","Wakefield","Won Health Care Without Harm’s RI Health Care Local Food Challenge",[53]],["Westerly Hospital","Westerly",""]],
+  hunger:[["Jonnycake Center","Peace Dale","Takes donated produce from the URI Agronomy Farm",[64]],FB],
+  mid:[["URI Food Safety Education","Kingston","RI GAP and Produce Safety Rule training",[68]],["Commercial Fisheries Center of RI","Wakefield","LASA-funded seafood donation program; partner in getting local fish into schools",[63,42]],["Point Judith port","Narragansett","Commercial fishing port and seafood dealers"]]}
+};
+const STATEWIDE = [["Farm Fresh RI, Market Mobile","marketmobile@farmfreshri.org, 401-312-4250 ext. 206",[15]],["RIDE Child Nutrition, farm to school","Caitlin Mandel, caitlin.mandel@ride.ri.gov",[67]],["DEM Division of Agriculture, Produce Safety Program","Farm registration and RI GAP audits: dem.ri.gov/producesafety",[11,12]],["URI Food Safety Education","RI GAP and Produce Safety Rule training",[68]],["USDA Service Center (FSA and NRCS)","60 Quaker Ln, Warwick; FSA 401-828-3120",[61]],["RI Commerce, Director of Food Strategy","foodstrategy@commerceri.com",[70]],["RI Farm & Sea to School Network","Annual purchasing gathering that pairs farmers and distributors with school and college buyers",[71]]];
+const PINS = {providence:"Providence: Farm Fresh RI (Market Mobile), RI Community Food Bank, Hope & Main West End Kitchens",warren:"Warren: Hope & Main shared kitchens",eastgreenwich:"East Greenwich: Roch’s Fresh Foods; Pat’s Pastured USDA processing",kingston:"Kingston: URI dining and Food Safety Education",westport:"Westport, MA: Meatworks, USDA-inspected slaughter"};
+const METRICS = [
+ {k:"sales",l:"Farm sales",f:v => dol(v * 1000),n:"Market value of farm products sold, 2022.",s:[2,3,4,5,6]},
+ {k:"farms",l:"Farms",f:v => v.toLocaleString(),n:"Number of farms, 2022.",s:[2,3,4,5,6]},
+ {k:"veg",l:"Vegetable sales",f:v => dol(v * 1000),n:"Vegetables, melons and potatoes sold, 2022.",s:[2,3,4,5,6]},
+ {k:"live",l:"Livestock and seafood sales",f:v => dol(v * 1000),n:"Livestock, poultry, aquaculture and products sold, 2022.",s:[2,3,4,5,6]},
+ {k:"k12",l:"K-12 students",f:v => v.toLocaleString(),n:"Public school enrollment on Oct 1, 2025, by district. Exeter-West Greenwich is counted in Kent; charter and state-run schools (15,307 students) are statewide only.",s:[7]},
+ {k:"acres",l:"Land in farms",f:v => v.toLocaleString() + " ac",n:"Acres in farms, 2022.",s:[2,3,4,5,6]}
+];
+const val = (k, m) => m.k === "k12" ? k12(k) : CO[k][m.k];
+function dol(d){const a = Math.abs(d), sg = d < 0 ? "−" : "";
+ if (a >= 1e6) return sg + "$" + (a / 1e6).toFixed(a >= 1e7 ? 1 : 2).replace(/\.0+$/, "") + "M";
+ if (a >= 1e4) return sg + "$" + Math.round(a / 1e3) + "k";
+ return sg + "$" + Math.round(a).toLocaleString();}
+const usd = v => (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(2);
+const st = {sel:"ri", m:0, prod:"produce", buy:"k12"};
+let store = {};
+try { store = JSON.parse(localStorage.getItem("rifin") || "{}") || {}; } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem("rifin", JSON.stringify(store)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+
+/* deadline */
+const due = new Date(2026, 11, 4, 23, 59, 59), now = new Date();
+const days = Math.round((new Date(due.getFullYear(), due.getMonth(), due.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+const lasaOpen = now <= due;
+$("dl").innerHTML = lasaOpen
+ ? `LASA grants close ${days === 0 ? "tonight" : days === 1 ? "tomorrow, Dec 4," : "Dec 4"} at 11:59 PM: up to $20,000 for new markets, value-added products and food safety. <a href="https://dem.ri.gov/agriculture/grants/lasa" target="_blank" rel="noopener">Apply at DEM</a>`
+ : `DEM’s 2027 LASA round closed Dec 4, 2026. Recent rounds have opened each October. <a href="https://dem.ri.gov/agriculture/grants/lasa" target="_blank" rel="noopener">LASA details</a>`;
+
+/* chips, metric pills */
+$("chips").innerHTML = ["ri", ...KEYS].map(k => `<button class="chip" type="button" data-k="${k}">${k === "ri" ? "Statewide" : CO[k].name}</button>`).join("");
+$("metric").insertAdjacentHTML("beforeend", METRICS.map((m, i) => `<button class="pill" type="button" data-m="${i}">${m.l}</button>`).join(""));
+$("legend").innerHTML = `<span>Lower<span class="ramp">${[0,1,2,3,4].map(i => `<i style="background:var(--r${i})"></i>`).join("")}</span>Higher, ranked among the five counties</span><span><i class="dia"></i>Hubs and processors (approximate)</span>`;
+
+/* map */
+const svg = $("map"), box = $("mapbox"), tip = $("tip");
+const LBL = {bristol:{x:498,y:232,lx:426,ly:292,a:"start"},newport:{x:540,y:512,lx:486,ly:446,a:"middle"}};
+function order(m){ return KEYS.slice().sort((a, b) => val(a, m) - val(b, m)); }
+function drawMap(){
+ const W = box.clientWidth; if (!W) return;
+ const s = W / MAP.W, H = Math.round(MAP.H * s), m = METRICS[st.m], ord = order(m);
+ svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+ let g = `<g transform="scale(${s})">` + MAP.nb.map(d => `<path d="${d}" fill="var(--nb)" stroke="var(--bg)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("");
+ g += KEYS.map(k => { const r = ord.indexOf(k) + 1;
+  return `<path class="cty" data-k="${k}" d="${MAP.ri[k].d}" fill="var(--r${ord.indexOf(k)})" vector-effect="non-scaling-stroke" tabindex="0" role="button" aria-pressed="${st.sel === k}" aria-label="${CO[k].full}: ${m.l.toLowerCase()} ${m.f(val(k, m))}, ${r === 5 ? "highest" : r === 1 ? "lowest" : "rank " + (6 - r) + " of 5"}"/>`; }).join("");
+ if (st.sel !== "ri") g += `<path d="${MAP.ri[st.sel].d}" fill="none" stroke="var(--ink)" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+ const bi = MAP.bi; g += `<rect x="${bi[0]}" y="${bi[1]}" width="${bi[2]}" height="${bi[3]}" rx="6" fill="none" stroke="var(--mut)" stroke-width="1" vector-effect="non-scaling-stroke"/></g>`;
+ let t = "";
+ const IN = {providence:[MAP.ri.providence.lx, MAP.ri.providence.ly], kent:[MAP.ri.kent.lx, MAP.ri.kent.ly], washington:[170, 425]};
+ for (const k in IN) t += `<text data-in="${k}" x="${IN[k][0] * s}" y="${IN[k][1] * s + 5}" text-anchor="middle">${CO[k].name}</text>`;
+ for (const k in LBL) { const L = LBL[k]; t += `<line x1="${(L.a === "start" ? L.x - 4 : L.x) * s}" y1="${(L.y - (L.a === "start" ? 5 : 16)) * s}" x2="${L.lx * s}" y2="${L.ly * s}" stroke="var(--ink)" stroke-width="1"/><text x="${L.x * s}" y="${L.y * s}" text-anchor="${L.a}" fill="var(--ink)">${CO[k].name}</text>`; }
+ t += `<text class="soft" x="${(bi[0] + bi[2] + 6) * s}" y="${(bi[1] + bi[3] - 4) * s}" fill="var(--mut)">Block Island (moved)</text>`;
+ t += `<text class="soft" x="${455 * s}" y="${62 * s}" text-anchor="middle" fill="var(--mut)">Massachusetts</text><text class="soft" transform="translate(${34 * s},${230 * s}) rotate(-90)" text-anchor="middle" fill="var(--mut)">Connecticut</text><text class="soft" x="${470 * s}" y="${640 * s}" text-anchor="middle" fill="var(--bay)">Atlantic Ocean</text>`;
+ const p = Object.keys(MAP.pins).map(k => { const [x, y] = MAP.pins[k];
+  return `<g class="pin" tabindex="0" role="img" aria-label="${PINS[k]}" data-pin="${k}"><circle cx="${x * s}" cy="${y * s}" r="13" fill="transparent"/><rect x="${x * s - 5}" y="${y * s - 5}" width="10" height="10" transform="rotate(45 ${x * s} ${y * s})" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/></g>`; }).join("");
+ svg.innerHTML = g + t + p;
+ svg.querySelectorAll("text[data-in]").forEach(el => { const c = getComputedStyle(svg.querySelector(`.cty[data-k="${el.dataset.in}"]`)).fill.match(/\d+(\.\d+)?/g);
+  const lum = c ? c.slice(0, 3).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0) : 0;
+  el.setAttribute("fill", lum > .35 ? "#14241a" : "#ffffff"); });
+}
+function showTip(html, x, y){ tip.innerHTML = html; tip.hidden = false; const bw = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+ tip.style.left = Math.max(6, Math.min(bw - tw - 6, x + 14)) + "px"; tip.style.top = Math.max(6, y - th - 10) + "px"; }
+function tipFor(el){ const m = METRICS[st.m];
+ if (el.dataset.k) { const k = el.dataset.k, r = 5 - order(m).indexOf(k); return `<b>${m.f(val(k, m))}</b>${CO[k].full}: ${m.l.toLowerCase()}, rank ${r} of 5`; }
+ return PINS[el.closest(".pin").dataset.pin]; }
+svg.addEventListener("pointermove", e => { const el = e.target.closest(".cty,.pin"); if (!el) { tip.hidden = true; return; }
+ const r = box.getBoundingClientRect(); showTip(tipFor(el), e.clientX - r.left, e.clientY - r.top); });
+svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+svg.addEventListener("click", e => { const el = e.target.closest(".cty"); if (el) pick(el.dataset.k); });
+svg.addEventListener("keydown", e => { const el = e.target.closest(".cty"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(el.dataset.k); } });
+svg.addEventListener("focusin", e => { const el = e.target.closest(".cty,.pin"); if (!el) return; const b = el.getBBox ? el.getBBox() : null;
+ const sc = el.dataset.k ? box.clientWidth / MAP.W : 1; if (b) showTip(tipFor(el), (b.x + b.width / 2) * sc, (b.y + b.height / 2) * sc); });
+svg.addEventListener("focusout", () => { tip.hidden = true; });
+let lastW = 0;
+const ro = new ResizeObserver(() => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; drawMap(); } }); ro.observe(box);
+
+/* ranked bars */
+function drawRank(){ const m = METRICS[st.m], ks = order(m).reverse(), mx = Math.max(...ks.map(k => Math.abs(val(k, m))));
+ $("rank").innerHTML = ks.map(k => `<button class="rrow" type="button" data-k="${k}" aria-pressed="${st.sel === k}"><span>${CO[k].name}</span><span class="b" style="width:${Math.max(1.5, Math.abs(val(k, m)) / mx * 100)}%"></span><span class="v">${m.f(val(k, m))}</span></button>`).join("");
+ $("mnote").innerHTML = m.n + sup(m.s); }
+$("rank").addEventListener("click", e => { const b = e.target.closest(".rrow"); if (b) pick(b.dataset.k); });
+
+/* snapshot */
+function list(rows, unit){ return `<table><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1].toLocaleString()}${unit}</td></tr>`).join("")}</tbody></table>`; }
+function drawSnap(){ const k = st.sel, c = CO[k], R = CO.ri, isRI = k === "ri";
+ const share = (a, b) => isRI ? "" : `, ${Math.round(a / b * 100)}% of RI`;
+ const tiles = [[c.farms.toLocaleString(), `farms${share(c.farms, R.farms)}`],[dol(c.sales * 1000), `farm sales, 2022${share(c.sales, R.sales)}`],[(c.nciF < 0 ? "−$" : "$") + Math.abs(c.nciF).toLocaleString(), "net cash farm income per farm, 2022"],[k12(k).toLocaleString(), isRI ? "public school students, Oct 2025" : `public school students in county districts${share(k12(k), KEYS.reduce((a, q) => a + k12(q), 0))}`]];
+ const food = c.food.map(r => `<tr><td${r[3] ? ' class="ind"' : ""}>${r[0]}</td><td class="num">${r[1] == null ? "withheld" : dol(r[1] * 1000)}</td>${isRI ? "" : `<td class="num">${r[2] ? "#" + r[2] : ""}</td>`}</tr>`).join("");
+ $("snap").innerHTML = `<h2>${c.full}</h2>${c.towns ? `<p class="note" style="margin-top:2px">${c.towns}</p>` : ""}<p class="angle">${c.angle}${sup(c.as || c.s)}</p>
+ <div class="tiles">${tiles.map(t => `<div class="tile"><div class="n">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("")}</div>
+ <div class="cols"><div><h3>What sold in 2022</h3><table><thead><tr><th>Category</th><th class="num">Sales</th>${isRI ? "" : '<th class="num">RI rank</th>'}</tr></thead><tbody>${food}</tbody></table><p class="note">“Withheld” means USDA hid the figure to protect individual farms. Indented rows are part of the livestock total.${sup(c.s)}</p></div>
+ <div><h3>Most acres</h3>${list(c.acresTop, " ac")}<h3 style="margin-top:16px">Animals on hand, Dec 31, 2022</h3>${list(c.stock, "")}</div></div>
+ <p class="note">${c.prod.toLocaleString()} producers, ${c.nbg.toLocaleString()} of them new or beginning farmers and ${c.u35} under 35. ${c.dtc}% of farms sell directly to consumers; ${c.big} sell $100,000 or more a year.${sup(c.s)} Public school counts from RI KIDS COUNT.${sup([7])}</p>`; }
+
+/* buyers */
+function item(r){ return `<li><strong>${r[0]}</strong>${r[1] ? `, ${r[1]}` : ""}${r[2] ? `<small>${r[2]}${sup(r[3])}</small>` : sup(r[3])}</li>`; }
+function drawBuyers(){ const k = st.sel;
+ if (k === "ri") { $("buyersIn").innerHTML = `<h2>Statewide: who to call first</h2><p class="sub">Pick a county above for its school districts, colleges, hospitals, food banks, hubs and conservation district.</p>
+  <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Who</th><th>How to reach them</th></tr></thead><tbody>${STATEWIDE.map(r => `<tr><td data-l="Who"><strong>${r[0]}</strong></td><td data-l="Reach">${r[1]}${sup(r[2])}</td></tr>`).join("")}</tbody></table></div>
+  <p class="note">Most districts buy through a food service management company, and RIDE has run a statewide food service contract that districts can opt into since 2007.${sup([21, 22])} Districts must rebid these contracts every five years.${sup([20])}</p>`; return; }
+ const I = INST[k], d = DIST[k], c = CO[k];
+ const dist = `<table><thead><tr><th>District</th><th class="num">Students</th></tr></thead><tbody>${d.map(r => `<tr><td>${r[0]}${r[2] ? `<small>${r[2]}${sup(r[3])}</small>` : ""}</td><td class="num">${r[4] ? "–" : r[1].toLocaleString()}</td></tr>`).join("")}<tr><td><strong>County total</strong></td><td class="num"><strong>${k12(k).toLocaleString()}</strong></td></tr></tbody></table>`;
+ $("buyersIn").innerHTML = `<h2>Who buys in ${c.full}</h2><p class="sub">Most RI districts contract a food service management company${sup([20, 21])}, so ask the district business office who holds the contract and when it is rebid. Hospitals and colleges buy through their food service contractors and distributors.</p>
+ <div class="grid"><div class="card"><h3>Public school districts</h3>${dist}<p class="note">Enrollment on Oct 1, 2025.${sup([7])}</p></div>
+ <div class="card"><h3>Colleges and universities</h3><ul>${I.col.map(item).join("")}</ul></div>
+ <div class="card"><h3>Hospitals and state facilities</h3><ul>${I.hosp.map(item).join("")}</ul></div>
+ <div class="card"><h3>Food banks and pantries</h3><ul>${I.hunger.map(item).join("")}</ul></div>
+ <div class="card"><h3>Hubs, distributors and processors</h3><ul>${I.mid.map(item).join("")}</ul>${k !== "providence" ? `<p class="note">Statewide hub: Farm Fresh RI’s Market Mobile in Providence.${sup([14])}</p>` : ""}</div>
+ <div class="card"><h3>Help nearby</h3><ul>${HELP[I.help].map(r => `<li><strong>${r[0]}</strong><small>Serves ${r[1]}; ${r[2]}</small></li>`).join("")}<li><strong>USDA Service Center</strong><small>60 Quaker Ln, Warwick; FSA 401-828-3120</small></li></ul><p class="note">Conservation district and NRCS contacts as of December 2025.${sup([60, 61])}</p></div></div>`; }
+
+/* planner */
+const PROD = [
+ {id:"produce",l:"Fresh produce",it:[["Register your farm with DEM’s Produce Safety Program; every produce farm registers every year",[11]],["Get RI GAP certified: a URI educational visit, then a DEM audit, repeated every year",[87,12]],["Ask each buyer which food-safety audit it accepts; hubs show a buyer only the farms holding the certifications it requires",[69]],["Product liability insurance, a certificate of insurance and a W-9 ready to send"],["A one-page spec sheet: pack size, grade, case weight, price, weekly volume and season"]]},
+ {id:"processed",l:"Prepped or value-added",it:[["Cutting, freezing, juicing or drying into a new product counts as processing and needs the right license",[10]],["Make it in a licensed kitchen: Hope & Main in Warren or its West End Kitchens in Providence",[59,58]],["State food bids can require a RIDOH Food Processor License",[36]],["Ingredient labels, and for school meals a CN label or product formulation statement so the item counts toward the meal"],["Product liability insurance and a W-9"]]},
+ {id:"meat",l:"Beef, pork, lamb, goat",it:[["USDA-inspected slaughter and processing for anything sold commercially; RI has no state inspection program",[37,38]],["Book kill dates early: Meatworks in Westport, MA serves hundreds of producers, and Massachusetts had only two other USDA slaughterhouses (Blood Farm, Adams Farm) in 2023",[39,40]],["Offer what kitchens use, like ground beef or pork in steady case packs; USDA’s February 2026 memo covers local beef in school meals",[30]],["Product liability insurance; labels go through your USDA processor"]]},
+ {id:"poultry",l:"Poultry and eggs",it:[["Plan on USDA-inspected poultry for institutions; Pat’s Pastured in East Greenwich runs one of the few USDA processing facilities in RI",[41]],["Eggs: ask DEM’s Division of Agriculture which licensing and grading rules apply before selling wholesale"],["Show how you keep poultry and eggs cold from farm to dock"],["Product liability insurance and a W-9"]]},
+ {id:"dairy",l:"Milk and dairy",it:[["Fluid milk reaches institutions through licensed processors; raw milk cannot"],["Local milk is already the most common local item in RI schools: half of school food authorities serve it weekly",[8]],["State milk contracts give in-state providers a 0.25% bid preference",[34]],["Cheese and yogurt are open at colleges: Brown moved local dollars into cheese from Narragansett Creamery",[43]]]},
+ {id:"seafood",l:"Seafood and shellfish",it:[["Sell through a licensed seafood dealer or processor; any processing needs a seafood HACCP plan"],["Pitch under-used species: Farm Fresh RI, the Commercial Fisheries Center, Tony’s Seafood and Eating with the Ecosystem got monkfish sliders into RI schools in 2026",[42]],["Raw shellfish rarely suits institutional menus; aim at college catering, events or a cooked product"]]}];
+const BUY = [
+ {id:"k12",l:"K-12 schools",prep:[["Find out which company runs food service in your target district and when its contract is rebid",[20]],["Get listed on Market Mobile or with a distributor the district already uses",[14]]],
+  route:[["Most districts hire a food service management company; Providence re-awarded Sodexo in 2025. You sell onto the company’s vendor or distributor list, or through a hub",[19]],["Market Mobile: you set the price, drop off once and get one check, and districts buy through it",[14]],["Produce distributors such as Roch’s Fresh Foods carry RI farm produce into districts",[23]],["DoD Fresh: schools spend USDA Foods dollars with a DLA vendor; local means same or adjacent state",[31]]],
+  rules:[["Under $15,000 a school can buy without quotes, or up to $50,000 if it self-certifies",[24,25]],["Under $350,000 it collects informal quotes; district rules can be stricter",[24,26]],["Schools can contact only local producers for these small buys",[29]],["“Locally grown, raised or caught” can be written into the spec for unprocessed foods",[27,28]],["RI GAP certification is required for the RI Farm to School program",[10]]],
+  watch:[["Food service contracts are rebid every five years: that is when local buying gets written in",[20]],["Menus are set months ahead, so pitch fall items in late winter"]]},
+ {id:"college",l:"Colleges",prep:[["Ask the dining director for the local sourcing spec: distance, farm size and certifications"]],
+  route:[["Brown: about 35% of a $13M food spend goes to regional farms; seasonal produce favors owner-operated farms within 150 miles grossing under $5M",[43]],["Roger Williams (Bon Appétit): 70+ local farmers, fishers and artisans, and at least 20% from small farms and fisheries within 150 miles",[44,45]],["URI runs its own dining under state purchasing rules; Roch’s is its main produce vendor",[46,47]],["Bryant (AVI Foodsystems since 2023) and Providence College (Sodexo) buy through their contractors",[49,50]]],
+  rules:[["Public campuses follow state purchasing rules; an outside review of URI Dining recommended seeking a waiver from them",[48]]],
+  watch:[["Ask who tracks the local share; campuses that report it for sustainability goals have a reason to buy"]]},
+ {id:"hospital",l:"Hospitals",prep:[["Ask which distributor and group purchasing organization the hospital uses"]],
+  route:[["Hospitals buy through group purchasing organizations and distributors, so local has to be written into the food service contract",[51]],["Precedent: South County Hospital won Health Care Without Harm’s RI Health Care Local Food Challenge, which ran on a LASA grant",[52,53]]],
+  rules:[["Expect distributor-level paperwork: insurance, a food-safety audit and consistent case packs"]],
+  watch:[["Start with cafés, catering and staff farm stands before patient trays"]]},
+ {id:"state",l:"State facilities",prep:[["Watch for bids on Ocean State Procures, the state’s bid board",[35]]],
+  route:[["The Division of Purchases runs bids and master price agreements for state agencies",[35]],["Towns and school districts can buy off state master price agreements if the vendor agrees",[35]]],
+  rules:[["RIGL § 37-2-8: when good RI-grown food is available, the purchasing agent should buy it at the going market price",[33]],["Milk: a 0.25% preference for in-state providers",[34]],["State food bids can require a RIDOH Food Processor License",[36]],["Master price agreement fees dropped to 0.33% of spend on Jan 1, 2026",[35]]],
+  watch:[["The RI-grown statute has no price preference or set-aside, so you still win or lose on price"]]},
+ {id:"foodbank",l:"Food banks",prep:[["Ask the Food Bank or Farm Fresh what they are buying this season, and at what price"]],
+  route:[["RI Community Food Bank: $2.95M in FY27 state money, all for buying food for 137 pantries and meal sites",[54]],["Farm Fresh’s Farm to Food Pantry buys in bulk and surplus straight from farms (LASA-funded in 2026)",[56]]],
+  rules:[["By October 2025 the Food Bank had bought 85% more local produce than at the same point a year earlier",[55]]],
+  watch:[["Federal LFPA money ended in March 2025; an LFPA-style program is still pending in the farm bill",[79,78]]]}];
+const COMBO = {"produce|k12":["45% of RI school food authorities served local fruit, and 42.5% local vegetables, at least weekly in SY 2022-23.",[8]],"meat|k12":["Only 5 of 80 RI school food authorities served local protein weekly: little competition, but price is the hurdle.",[8]],"poultry|k12":["Only 5 of 80 RI school food authorities served local protein weekly: little competition, but price is the hurdle.",[8]],"dairy|k12":["Local milk is already the most common local item in RI schools.",[8]],"seafood|k12":["Monkfish sliders were a standout in RI schools in 2026.",[42]],"processed|k12":["Harvest Kitchen, Farm Fresh’s processing program, works by hand as job training and couldn’t reach institutional volume: prepped local product is a real gap.",[84]],"dairy|state":["Milk is the one product with a hard in-state preference on state contracts.",[34]],"produce|foodbank":["Farm to Food Pantry is the most direct route for seconds and surplus.",[56]]};
+$("prodRow").insertAdjacentHTML("beforeend", PROD.map(p => `<button class="chip" type="button" data-p="${p.id}">${p.l}</button>`).join(""));
+$("buyRow").insertAdjacentHTML("beforeend", BUY.map(b => `<button class="chip" type="button" data-b="${b.id}">${b.l}</button>`).join(""));
+function drawPlan(){ const P = PROD.find(p => p.id === st.prod), B = BUY.find(b => b.id === st.buy), ticks = store.ticks || {};
+ const items = [...P.it.map((r, i) => ["p-" + P.id + i, r]), ...B.prep.map((r, i) => ["b-" + B.id + i, r])];
+ const done = items.filter(x => ticks[x[0]]).length, cb = COMBO[P.id + "|" + B.id];
+ const ul = rows => `<ul class="plain">${rows.map(r => `<li>${r[0]}${sup(r[1])}</li>`).join("")}</ul>`;
+ $("planOut").innerHTML = `${cb ? `<div class="combo">${cb[0]}${sup(cb[1])}</div>` : ""}
+ <div class="card"><h3>Before you pitch</h3><div class="tag">${done} of ${items.length} ready</div><div class="meter"><i style="width:${done / items.length * 100}%"></i></div>
+ <ul class="check">${items.map(x => `<li><label><input type="checkbox" data-t="${x[0]}"${ticks[x[0]] ? " checked" : ""}><span>${x[1][0]}${sup(x[1][1])}</span></label></li>`).join("")}</ul></div>
+ <div class="card"><h3>How it gets there</h3>${ul(B.route)}</div>
+ <div class="card"><h3>Rules that apply</h3>${ul(B.rules)}<h3 style="margin-top:14px">Watch for</h3>${ul(B.watch)}</div>`;
+ document.querySelectorAll("#prodRow .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === st.prod));
+ document.querySelectorAll("#buyRow .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === st.buy)); }
+$("prodRow").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) { st.prod = b.dataset.p; drawPlan(); } });
+$("buyRow").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (b) { st.buy = b.dataset.b; drawPlan(); } });
+$("planOut").addEventListener("change", e => { const t = e.target.dataset.t; if (!t) return; store.ticks = store.ticks || {}; store.ticks[t] = e.target.checked; save(); drawPlan(); });
+
+/* calculator */
+const PRE = {"Salad mix":{price:65,units:10,unit:"lb",cost:3.25,pack:2,del:80,trip:25,fee:25},"Winter squash":{price:34,units:40,unit:"lb",cost:.45,pack:2.5,del:80,trip:40,fee:25},"Ground beef":{price:99,units:10,unit:"lb",cost:6.75,pack:1,del:60,trip:15,fee:15}};
+const F = ["price","units","unit","cost","pack","del","trip","fee"];
+$("presets").insertAdjacentHTML("beforeend", Object.keys(PRE).map(n => `<button class="pill" type="button" data-pre="${n}">${n}</button>`).join(""));
+function setCalc(v){ F.forEach(f => { $("c-" + f).value = v[f]; }); calc(); }
+function calc(){ const g = f => { const x = parseFloat($("c-" + f).value); return isFinite(x) ? x : 0; };
+ const P = g("price"), U = g("units"), C = g("cost"), K = g("pack"), D = g("del"), T = Math.max(1, g("trip")), Fe = Math.min(95, Math.max(0, g("fee"))), unit = $("c-unit").value.trim() || "unit";
+ store.calc = Object.fromEntries(F.map(f => [f, $("c-" + f).value])); save();
+ if (P <= 0) { $("calcOut").innerHTML = `<p class="big" style="font-size:28px">Enter the buyer’s price per case to start.</p>`; return; }
+ const fee = P * Fe / 100, dl = D / T, grow = U * C, cost = fee + dl + K + grow, net = P - cost, be = (grow + K + dl) / (1 - Fe / 100), sc = Math.max(P, cost);
+ let cum = 0; const rows = [["Hub or distributor", fee], ["Delivery", dl], ["Packaging", K], ["Growing cost", grow]];
+ const bar = (l, w) => `<div class="t"><span class="b" style="left:${l / sc * 100}%;width:${Math.max(.4, w / sc * 100)}%"></span></div>`;
+ const icon = net >= 0 ? `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--good)"/><path d="M4.5 8.2l2.2 2.2 4.8-4.8" fill="none" stroke="#fff" stroke-width="2"/></svg>` : `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--bad)"/><path d="M8 4v5M8 11.2v.8" stroke="#fff" stroke-width="2"/></svg>`;
+ $("calcOut").innerHTML = `<div class="tag">${icon}${net >= 0 ? "You keep" : "You lose"}</div><p class="big">${usd(Math.abs(net))} <span style="font-size:.4em;font-weight:600">a case</span></p>
+ <p style="margin:0">${net >= 0 ? `That is ${Math.round(net / P * 100)}% of the buyer’s price, ${U > 0 ? `or ${usd(net / U)} per ${unit}, ` : ""}and ${dol(net * T)} on a ${T}-case delivery.` : `This price doesn’t cover your costs. You lose ${dol(-net * T)} on a ${T}-case delivery.`}</p>
+ <p style="margin:8px 0 0"><strong>Break-even price: ${Fe < 100 ? usd(be) : "n/a"} a case</strong> ${U > 0 ? `(${usd(be / U)} per ${unit})` : ""} at this share, delivery and packaging.</p>
+ <div class="wf"><div class="wrow first"><span>Buyer pays</span>${bar(0, P)}<span class="v">${usd(P)}</span></div>${rows.map(r => { const h = `<div class="wrow"><span>${r[0]}</span>${bar(cum, r[1])}<span class="v">−$${r[1].toFixed(2)}</span></div>`; cum += r[1]; return h; }).join("")}
+ <div class="wrow ${net >= 0 ? "keep" : "lose"}"><span>${net >= 0 ? "You keep" : "Shortfall"}</span>${net >= 0 ? bar(cost, net) : bar(P, -net)}<span class="v">${usd(net)}</span></div></div>`; }
+$("calcF").addEventListener("input", calc);
+$("calcF").addEventListener("submit", e => e.preventDefault());
+$("presets").addEventListener("click", e => { const b = e.target.closest("[data-pre]"); if (b) setCalc(PRE[b.dataset.pre]); });
+
+/* rules and money */
+const RULES = [["Micro-purchase threshold","$15,000; up to $50,000 if the district self-certifies","A school can buy from you without collecting quotes below this. Since Oct 1, 2025.",[24,25]],["Simplified acquisition threshold","$350,000","Below this, informal quotes; above it, sealed bids or proposals. Local rules can set lower limits.",[24,26]],["Targeting local in small buys","Allowed","Under these thresholds a school can contact only local producers.",[29]],["Geographic preference","“Locally grown, raised or caught”","Can be written into the spec for unprocessed foods (2024 rule, relabeled a product specification in Sept 2026).",[27,28]],["RI GAP","Required for RI Farm to School","Certification comes from a URI educational visit plus a yearly DEM audit.",[10,87,12]],["Food service contracts","Rebid every 5 years","Providence’s 2025 award is one year with four renewals. Rebid time is when local goals get written in.",[19,20]],["RIGL § 37-2-8 (1989)","No set percentage","State institutions should buy available RI-grown food at prevailing market prices.",[33]],["RIGL § 21-4.1-8","0.25% preference","In-state milk providers get a small edge over out-of-state bidders on milk contracts.",[34]],["State master price agreements","0.33% fee from Jan 1, 2026","Towns and school districts can piggyback state contracts if the vendor agrees.",[35]],["Meat inspection","USDA only","RI has no state inspection program, so meat for institutions goes through USDA-inspected plants.",[37,38]],["DoD Fresh “local”","Same or adjacent state","Vendors file local purchasing plans with DLA; about 15% of monthly purchases are local.",[31,32]]];
+$("rulesT").tBodies[0].innerHTML = RULES.map(r => `<tr><td data-l="Rule"><strong>${r[0]}</strong></td><td data-l="The number">${r[1]}</td><td data-l="What it means">${r[2]}${sup(r[3])}</td></tr>`).join("");
+const MONEY = [["LASA grants (RIDEM)", lasaOpen ? (days <= 1 ? "Closes " + (days === 0 ? "tonight" : "tomorrow") : "Open until Dec 4") : "Closed Dec 4, 2026", lasaOpen,"Up to $20,000 a project. Priorities include new and underserved producers, new markets, value-added products and food safety.",[13]],
+ ["Patrick Leahy Farm to School grants (USDA)","Expanded",0,"Up to $25M more for fiscal 2026 under Harvest to Hallways. Producers and producer groups are eligible grantees, as are schools, tribal organizations and nonprofits.",[73,66]],
+ ["Harvest to Hallways (USDA)","Announced Aug 24, 2026",0,"Up to $70M for school kitchen infrastructure and outreach on a “Local Option” buying route already used for local beef in Kentucky. It builds school capacity; it doesn’t guarantee farmers a sale.",[72,74,75]],
+ ["Farm bill local food purchasing","Pending",0,"House passed its bill 224–200 on Apr 30; the Senate committee advanced its version 12–11 in September. The Senate text authorizes $200M a year for states to buy local food. The Reed–Justice bill and the House version reserve 10% for tribes, and the House version would depend on yearly appropriations. Still unresolved in late November.",[76,77,78,79,80]],
+ ["RI Community Food Bank (state budget)","Funded for FY27",0,"$2.95M, all for buying food for 137 pantries and meal sites.",[54]],
+ ["Local Food for Schools and LFPA (USDA)","Ended Mar 2025",0,"About 115 RI farmers had been selling into them. Their guaranteed pre-harvest sales have not been replaced.",[79,81,85]],
+ ["Resilient Food Systems Infrastructure (RFSI)","One-time",0,"American Rescue Plan money for processing, aggregation and distribution; DEM has awarded more than $1.4M to RI food businesses.",[86,62]],
+ ["Healthy School Meals for All (2026 S 2083)","Held for study",0,"Would have required districts to buy locally grown food “to the maximum extent possible” and report it to RIDE quarterly. Held in Senate Finance on May 19, 2026.",[82,83]]];
+$("moneyT").tBodies[0].innerHTML = MONEY.map(r => `<tr><td data-l="Program"><strong>${r[0]}</strong></td><td data-l="Status"><span class="status${r[2] ? " now" : ""}">${r[1]}</span></td><td data-l="What it means">${r[3]}${sup(r[4])}</td></tr>`).join("");
+$("moneyH").textContent = lasaOpen ? "LASA grants close Dec 4; federal local-food money is in flux" : "Federal local-food money is in flux; LASA reopens most Octobers";
+$("srcL").innerHTML = S.map((s, i) => `<li id="s${i + 1}"><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("");
+
+/* selection and routing */
+function pick(k, push = true){ st.sel = k; document.querySelectorAll("#chips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+ drawMap(); drawRank(); drawSnap(); drawBuyers();
+ if (push) { try { history.replaceState(null, "", "#" + (k === "ri" ? "statewide" : k)); } catch (e) {} } }
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) pick(b.dataset.k); });
+$("metric").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; st.m = +b.dataset.m; document.querySelectorAll("#metric .pill").forEach(p => p.setAttribute("aria-pressed", p === b)); drawMap(); drawRank(); });
+function fromHash(){ const h = location.hash.slice(1); if (KEYS.includes(h)) pick(h, false); else if (h === "statewide") pick("ri", false); }
+window.addEventListener("hashchange", fromHash);
+document.querySelectorAll("#metric .pill")[0].setAttribute("aria-pressed", "true");
+pick("ri", false); fromHash(); drawPlan();
+setCalc(store.calc && store.calc.price !== undefined ? store.calc : PRE["Salad mix"]);
+}
+</script>
+</body>
+</html>
